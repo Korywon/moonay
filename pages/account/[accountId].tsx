@@ -1,5 +1,5 @@
 import { Session, User } from '@supabase/supabase-js'
-import { Breadcrumb, Card, Layout, Typography } from 'antd'
+import { Breadcrumb, Button, Card, Col, Form, Input, Layout, Modal, Row, Typography } from 'antd'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
@@ -18,22 +18,28 @@ type AccountData = {
   updated_at: string;
 } | null;
 
+type ChangeData = {
+  name: string;
+  status: string;
+  amount: number;
+  balance: number;
+}
+
 export default function Account () {
   const [session, setSession] = useState<Session | null>(supabase.auth.session())
   const router = useRouter()
+  const { accountId } = router.query
+
   const [checkSession] = useCheckSession(session, setSession, router);
   useEffect(() => { checkSession() }, [checkSession])
 
-  const { accountId } = router.query
-  const [loading, setLoading] = useState<boolean>(false)
-  const [accountData, setAccountData] = useState<AccountData>(null)
-
   // TODO: Get this server side.
+  const [accountData, setAccountData] = useState<AccountData>(null)
   async function getAccount () {
     try {
-      setLoading(true)
       const user: User | null = supabase.auth.user()
 
+      // TODO: Join profiles table to get name
       const { data, error, status } = await supabase
         .from('accounts')
         .select('name, owner_id, user_id, created_at, updated_at')
@@ -50,35 +56,93 @@ export default function Account () {
       }
     } catch (error: any) {
       alert(error?.message)
-    } finally {
-      setLoading(true)
     }
   }
+  useEffect(
+    () => { if (router.isReady) getAccount() },
+    [session, router.isReady],
+  )
 
-  useEffect(() => { if (router.isReady) getAccount() }, [session, router.isReady])
+  // TODO: Get this server side.
+  const [changes, setChanges] = useState<ChangeData[]>()
+  async function getChanges () {
+    try {
+      const { data, error, status } = await supabase
+        .from('changes')
+        .select('name, status, amount, user_id, created_at, updated_at')
+        .eq('id', accountId)
+
+      if (error && status !== 406) {
+        throw error
+      }
+
+      if (data) {
+        setChanges(data)
+      }
+    } catch (error: any) {
+      alert(error?.message)
+    }
+  }
+  useEffect(
+    () => { if (router.isReady) getChanges() },
+    [session, router.isReady],
+  )
+
+  const [modalVisible, setModalVisible] = useState<boolean>(false)
+  const handleModalOk = () => {
+    setModalVisible(false)
+  }
+
+  console.log(changes)
 
   return (
-    <Layout>
-      <Content style={{ padding: '32px' }}>
-        <Breadcrumb>
-          <Breadcrumb.Item>
-            <Link href="/dashboard">Dashboard</Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>Account #{accountId}</Breadcrumb.Item>
-        </Breadcrumb>
-        <br />
-        <Card>
-          <Title>{accountData?.name ?? 'null'}</Title>
-          <Title level={4}>Users</Title>
-          <ul>
-            <li>{accountData?.owner_id} (owner)</li>
-            <li>{accountData?.user_id}</li>
-          </ul>
-          <Title level={4}>$420.69</Title>
-          <p>Here are your most recent changes</p>
-          <MNTable />
-        </Card>
-      </Content>
-    </Layout>
+    <>
+      <Modal
+        title="Create new change"
+        onOk={() => setModalVisible(false)}
+        onCancel={() => setModalVisible(false)}
+        visible={modalVisible}
+      >
+        <Form>
+          <Form.Item label="Change name">
+            <Input />
+          </Form.Item>
+          <Form.Item label="Change amount">
+            <Input />
+          </Form.Item>
+        </Form>
+      </Modal>
+      <Layout>
+        <Content style={{ padding: '32px' }}>
+          <Breadcrumb>
+            <Breadcrumb.Item>
+              <Link href="/dashboard">Dashboard</Link>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>Account #{accountId}</Breadcrumb.Item>
+          </Breadcrumb>
+          <br />
+          <Card>
+            <Title>{accountData?.name ?? 'null'}</Title>
+            <Title level={4}>Users</Title>
+            <Row>
+              <Col span={12}>{accountData?.owner_id ?? 'null'} (owner)</Col>
+              <Col span={12}>{accountData?.user_id ?? 'null'} (user)</Col>
+            </Row>
+            <Row>
+              <Col span={12}>
+                <Title level={4}>$420.69</Title>
+              </Col>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Button
+                  type="primary"
+                  onClick={() => { setModalVisible(true) }}
+                >Create change</Button>
+              </Col>
+            </Row>
+            <MNTable />
+          </Card>
+        </Content>
+      </Layout>
+    </>
   )
 }
