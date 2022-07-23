@@ -99,6 +99,12 @@ export default function Profile (props: ProfileProps) {
             <Form.Item style={{ textAlign: 'right' }}>
               <Button
                 type="primary"
+                danger
+                onClick={() => supabase.auth.signOut()}
+              >Sign out</Button>
+              {' '}
+              <Button
+                type="primary"
                 disabled={loading}
                 onClick={() => updateProfile(username)}
               >
@@ -106,11 +112,6 @@ export default function Profile (props: ProfileProps) {
               </Button>
             </Form.Item>
           </Form>
-          <Button
-            type="primary"
-            danger
-            onClick={() => supabase.auth.signOut()}
-          >Sign out</Button>
         </Card>
       </Content>
     </Layout>
