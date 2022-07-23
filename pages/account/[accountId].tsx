@@ -18,7 +18,6 @@ type AccountData = {
   updated_at: string;
 } | null;
 
-// TODO: Refreshing this page breaks it.
 export default function Account () {
   const [session, setSession] = useState<Session | null>(supabase.auth.session())
   const router = useRouter()
@@ -56,7 +55,7 @@ export default function Account () {
     }
   }
 
-  useEffect(() => { getAccount() }, [session])
+  useEffect(() => { if (router.isReady) getAccount() }, [session, router.isReady])
 
   return (
     <Layout>
