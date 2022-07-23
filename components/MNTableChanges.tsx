@@ -44,7 +44,7 @@ const MNTableChanges = ({ data }: { data: MNTableChangesData[] }) => {
       title: 'Created at',
       dataIndex: 'createdAt',
       key: 'createdAt'
-    },
+    }
   ]
 
   return (

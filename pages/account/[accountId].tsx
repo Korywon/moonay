@@ -81,17 +81,17 @@ export default function Account () {
         // Calculates the balance for each change.
         // TODO: Reverse can be pretty expensive. Change it so it goes
         // backwards with the ordering happening at the server.
-        let amounts = data.map(obj => obj.amount)
-        let balances: number[] = [];
+        const amounts = data.map(obj => obj.amount)
+        const balances: number[] = []
         amounts.forEach((amt, i) => {
           if (i === 0) balances.push(amt)
-          else balances.push(amt + balances[i-1])
+          else balances.push(amt + balances[i - 1])
         })
 
-        let calcData = data.map((change, index) => {
+        const calcData = data.map((change, index) => {
           return {
             ...change,
-            balance: balances[index],
+            balance: balances[index]
           }
         })
 
@@ -110,11 +110,11 @@ export default function Account () {
   const [modalVisible, setModalVisible] = useState<boolean>(false)
   const handleModalOk = async () => {
     const newData = {
-        account_id: accountId,
-        user_id: session?.user?.id,
-        name: form.getFieldValue('name'),
-        amount: form.getFieldValue('amount'),
-        status: 'Done',
+      account_id: accountId,
+      user_id: session?.user?.id,
+      name: form.getFieldValue('name'),
+      amount: form.getFieldValue('amount'),
+      status: 'Done'
     }
     const { error, status } = await supabase
       .from('changes')
@@ -168,8 +168,8 @@ export default function Account () {
             <Row>
               <Col span={12}>
                   ${changes?.reduce((accumulator, change) => {
-                    return accumulator + change.amount
-                  }, 0)}
+                return accumulator + change.amount
+              }, 0)}
               </Col>
               <Col span={12} style={{ textAlign: 'right' }}>
                 <Button
@@ -187,7 +187,7 @@ export default function Account () {
                   status: change.status,
                   amount: change.amount,
                   balance: change.balance,
-                  createdAt: new Date(change.created_at).toLocaleString(),
+                  createdAt: new Date(change.created_at).toLocaleString()
                 }
               }) as MNTableChangesData[]}
             />
