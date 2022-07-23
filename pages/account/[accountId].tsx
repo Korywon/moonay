@@ -72,14 +72,30 @@ export default function Account () {
         .from('changes')
         .select('name, status, amount, user_id, created_at, updated_at')
         .eq('account_id', accountId)
-        .order('created_at', { ascending: false })
 
       if (error && status !== 406) {
         throw error
       }
 
       if (data) {
-        setChanges(data)
+        // Calculates the balance for each change.
+        // TODO: Reverse can be pretty expensive. Change it so it goes
+        // backwards with the ordering happening at the server.
+        let amounts = data.map(obj => obj.amount)
+        let balances: number[] = [];
+        amounts.forEach((amt, i) => {
+          if (i === 0) balances.push(amt)
+          else balances.push(amt + balances[i-1])
+        })
+
+        let calcData = data.map((change, index) => {
+          return {
+            ...change,
+            balance: balances[index],
+          }
+        })
+
+        setChanges(calcData.reverse())
       }
     } catch (error: any) {
       alert(error?.message)
@@ -146,13 +162,13 @@ export default function Account () {
               <Col span={12}>{accountData?.owner_id ?? 'null'} (owner)</Col>
               <Col span={12}>{accountData?.user_id ?? 'null'} (user)</Col>
             </Row>
+            <br />
+            <Title level={4}>Balance</Title>
             <Row>
               <Col span={12}>
-                <Title level={4}>
                   ${changes?.reduce((accumulator, change) => {
                     return accumulator + change.amount
                   }, 0)}
-                </Title>
               </Col>
               <Col span={12} style={{ textAlign: 'right' }}>
                 <Button
@@ -169,7 +185,7 @@ export default function Account () {
                   name: change.name,
                   status: change.status,
                   amount: change.amount,
-                  balance: 0,
+                  balance: change.balance,
                   createdAt: change.created_at
                 }
               }) as MNTableChangesData[]}
