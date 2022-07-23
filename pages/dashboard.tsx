@@ -80,6 +80,8 @@ export default function Dashboard (props: MNDashboardProps) {
               </span>
             </Typography.Title>
             <p>Welcome{` ${props?.username}`}!</p>
+          </Card>
+          <Card>
             <Row>
               <Col span={12}><Title level={4}>Accounts</Title></Col>
               <Col span={12} style={{ textAlign: 'right' }}>
