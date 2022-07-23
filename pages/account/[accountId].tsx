@@ -63,7 +63,7 @@ export default function Account () {
       <Content style={{ padding: '32px' }}>
         <Breadcrumb>
           <Breadcrumb.Item>
-            <Link href="/">Home</Link>
+            <Link href="/dashboard">Dashboard</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>Account #{accountId}</Breadcrumb.Item>
         </Breadcrumb>
