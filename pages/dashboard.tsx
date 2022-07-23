@@ -1,4 +1,4 @@
-import { Session } from '@supabase/supabase-js'
+import { PostgrestError, Session } from '@supabase/supabase-js'
 import { Button, Card, Col, Layout, Row, Space, Typography } from 'antd'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -15,6 +15,12 @@ type MNDashboardProps = {
   status?: number;
   error?: any;
 } | null
+
+type DashboardAccount = {
+  id: number;
+  name: string;
+  owner_id: string;
+}
 
 export const getServerSideProps = async () => {
   const props: MNDashboardProps = {
@@ -42,6 +48,24 @@ export default function Dashboard (props: MNDashboardProps) {
   const [checkSession] = useCheckSession(session, setSession, router)
   useEffect(() => { checkSession() }, [checkSession])
 
+  const [accounts, setAccounts] = useState<DashboardAccount[]>([])
+  async function getAccounts () {
+    const userId = session?.user?.id
+    const { data, error, status } = await supabase
+      .from('accounts')
+      .select('id, name, owner_id')
+      .or(`owner_id.eq.${userId}, user_id.eq.${userId}`)
+
+    if (data) {
+      data as DashboardAccount[]
+      setAccounts(data)
+    } else {
+      error as PostgrestError
+      alert(`${status} ${error.message}`)
+    }
+  }
+  useEffect(() => { getAccounts() }, [])
+
   return (
     <Layout>
       <Content style={{ padding: '32px' }}>
@@ -66,7 +90,13 @@ export default function Dashboard (props: MNDashboardProps) {
                 </Link>
               </Col>
             </Row>
-            <Link href="/account/1234">Account #1234</Link>
+            {
+              accounts.map((acc) => {
+                return (
+                  <Link href={`/account/${acc.id}`}>{acc.name}</Link>
+                )
+              })
+            }
           </Card>
           <Card>
             <Title level={4}>Settings</Title>
