@@ -82,8 +82,11 @@ export default function Profile (props: ProfileProps) {
           <Breadcrumb.Item>Profile</Breadcrumb.Item>
         </Breadcrumb>
         <br />
-        <Card style={{ maxWidth: '512px'}}>
+        <Card style={{ maxWidth: '512px' }}>
           <Form form={form} labelCol={{ span: 4 }}>
+            <Form.Item label="ID">
+              <Input value={session?.user?.id} disabled />
+            </Form.Item>
             <Form.Item label="Email">
               <Input value={session?.user?.email} disabled />
             </Form.Item>
