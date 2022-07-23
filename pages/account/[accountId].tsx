@@ -1,9 +1,9 @@
-import { Session, User } from '@supabase/supabase-js'
-import { Breadcrumb, Button, Card, Col, Form, Input, Layout, Modal, Row, Typography } from 'antd'
+import { PostgrestError, Session, User } from '@supabase/supabase-js'
+import { Breadcrumb, Button, Card, Col, Form, Input, InputNumber, Layout, Modal, Row, Typography } from 'antd'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
-import MNTable from '../../components/MNTable'
+import MNTableChanges, { MNTableChangesData } from '../../components/MNTableChanges'
 import useCheckSession from '../../hooks/useCheckSession'
 import { supabase } from '../../utils/supabaseClient'
 
@@ -23,6 +23,7 @@ type ChangeData = {
   status: string;
   amount: number;
   balance: number;
+  created_at: string;
 }
 
 export default function Account () {
@@ -30,7 +31,7 @@ export default function Account () {
   const router = useRouter()
   const { accountId } = router.query
 
-  const [checkSession] = useCheckSession(session, setSession, router);
+  const [checkSession] = useCheckSession(session, setSession, router)
   useEffect(() => { checkSession() }, [checkSession])
 
   // TODO: Get this server side.
@@ -60,7 +61,7 @@ export default function Account () {
   }
   useEffect(
     () => { if (router.isReady) getAccount() },
-    [session, router.isReady],
+    [session, router.isReady]
   )
 
   // TODO: Get this server side.
@@ -70,7 +71,8 @@ export default function Account () {
       const { data, error, status } = await supabase
         .from('changes')
         .select('name, status, amount, user_id, created_at, updated_at')
-        .eq('id', accountId)
+        .eq('account_id', accountId)
+        .order('created_at', { ascending: false })
 
       if (error && status !== 406) {
         throw error
@@ -85,30 +87,46 @@ export default function Account () {
   }
   useEffect(
     () => { if (router.isReady) getChanges() },
-    [session, router.isReady],
+    [session, router.isReady]
   )
 
+  const [form] = Form.useForm()
   const [modalVisible, setModalVisible] = useState<boolean>(false)
-  const handleModalOk = () => {
-    setModalVisible(false)
-  }
+  const handleModalOk = async () => {
+    const newData = {
+        account_id: accountId,
+        user_id: session?.user?.id,
+        name: form.getFieldValue('name'),
+        amount: form.getFieldValue('amount'),
+        status: 'Done',
+    }
+    const { error, status } = await supabase
+      .from('changes')
+      .insert([newData])
 
-  console.log(changes)
+    if (error) {
+      error as PostgrestError
+      console.error(newData)
+      alert(`${status} ${error.message}`)
+    }
+    setModalVisible(false)
+    router.replace(router.asPath)
+  }
 
   return (
     <>
       <Modal
         title="Create new change"
-        onOk={() => setModalVisible(false)}
+        onOk={handleModalOk}
         onCancel={() => setModalVisible(false)}
         visible={modalVisible}
       >
-        <Form>
-          <Form.Item label="Change name">
+        <Form form={form} labelCol={{ span: 8 }}>
+          <Form.Item label="Change name" name="name">
             <Input />
           </Form.Item>
-          <Form.Item label="Change amount">
-            <Input />
+          <Form.Item label="Change amount" name="amount">
+            <InputNumber step="0.01"/>
           </Form.Item>
         </Form>
       </Modal>
@@ -130,7 +148,11 @@ export default function Account () {
             </Row>
             <Row>
               <Col span={12}>
-                <Title level={4}>$420.69</Title>
+                <Title level={4}>
+                  ${changes?.reduce((accumulator, change) => {
+                    return accumulator + change.amount
+                  }, 0)}
+                </Title>
               </Col>
               <Col span={12} style={{ textAlign: 'right' }}>
                 <Button
@@ -139,7 +161,19 @@ export default function Account () {
                 >Create change</Button>
               </Col>
             </Row>
-            <MNTable />
+            <br />
+            <MNTableChanges
+              data={changes?.map((change, index) => {
+                return {
+                  key: index,
+                  name: change.name,
+                  status: change.status,
+                  amount: change.amount,
+                  balance: 0,
+                  createdAt: change.created_at
+                }
+              }) as MNTableChangesData[]}
+            />
           </Card>
         </Content>
       </Layout>

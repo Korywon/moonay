@@ -1,14 +1,23 @@
 import { Badge, Table } from 'antd'
 
-const StatusBadge = () => {
+const StatusBadge = (status: string) => {
   return (
     <span>
-      <Badge status="success" />Finished
+      <Badge status="success" />{status}
     </span>
   )
 }
 
-const MNTable = () => {
+export type MNTableChangesData = {
+  key: number;
+  name: string;
+  status: string;
+  amount: number;
+  balance: number;
+  createdAt: string;
+}
+
+const MNTableChanges = ({ data }: { data: MNTableChangesData[] }) => {
   const columns = [
     {
       title: 'Name',
@@ -30,33 +39,17 @@ const MNTable = () => {
       title: 'Balance',
       dataIndex: 'balance',
       key: 'balance'
-    }
-  ]
-
-  const data = [
-    {
-      key: 1,
-      name: 'league of legends',
-      amount: -50.00,
-      balance: 200.00
     },
     {
-      key: 2,
-      name: 'nendoroid',
-      amount: 20.00,
-      balance: 220.00
+      title: 'Created at',
+      dataIndex: 'createdAt',
+      key: 'createdAt'
     },
-    {
-      key: 3,
-      name: 'commission',
-      amount: -30.00,
-      balance: 190.00
-    }
   ]
 
   return (
-    <Table columns={columns} dataSource={data}/>
+    <Table columns={columns} dataSource={data as any[]}/>
   )
 }
 
-export default MNTable
+export default MNTableChanges
