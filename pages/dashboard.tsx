@@ -94,7 +94,10 @@ export default function Dashboard (props: MNDashboardProps) {
             {
               accounts.map((acc) => {
                 return (
-                  <Link href={`/account/${acc.id}`}>{acc.name}</Link>
+                  <Link
+                    href={`/account/${acc.id}`}
+                    key={`account-${acc.id}`}
+                  >{acc.name}</Link>
                 )
               })
             }
