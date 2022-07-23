@@ -48,6 +48,7 @@ export default function Dashboard (props: MNDashboardProps) {
   const [checkSession] = useCheckSession(session, setSession, router)
   useEffect(() => { checkSession() }, [checkSession])
 
+  // TODO: Get this server side.
   const [accounts, setAccounts] = useState<DashboardAccount[]>([])
   async function getAccounts () {
     const userId = session?.user?.id

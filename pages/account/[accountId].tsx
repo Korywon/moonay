@@ -18,6 +18,7 @@ type AccountData = {
   updated_at: string;
 } | null;
 
+// TODO: Refreshing this page breaks it.
 export default function Account () {
   const [session, setSession] = useState<Session | null>(supabase.auth.session())
   const router = useRouter()
@@ -28,6 +29,7 @@ export default function Account () {
   const [loading, setLoading] = useState<boolean>(false)
   const [accountData, setAccountData] = useState<AccountData>(null)
 
+  // TODO: Get this server side.
   async function getAccount () {
     try {
       setLoading(true)
