@@ -1,9 +1,10 @@
 import { Session, User } from '@supabase/supabase-js'
-import { Breadcrumb, Layout, Typography } from 'antd'
+import { Breadcrumb, Card, Layout, Typography } from 'antd'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import MNTable from '../../components/MNTable'
+import useCheckSession from '../../hooks/useCheckSession'
 import { supabase } from '../../utils/supabaseClient'
 
 const { Title } = Typography
@@ -18,10 +19,12 @@ type AccountData = {
 } | null;
 
 export default function Account () {
-  const session: Session | null = supabase.auth.session()
+  const [session, setSession] = useState<Session | null>(supabase.auth.session())
   const router = useRouter()
-  const { accountId } = router.query
+  const [checkSession] = useCheckSession(session, setSession, router);
+  useEffect(() => { checkSession() }, [checkSession])
 
+  const { accountId } = router.query
   const [loading, setLoading] = useState<boolean>(false)
   const [accountData, setAccountData] = useState<AccountData>(null)
 
@@ -62,15 +65,18 @@ export default function Account () {
           </Breadcrumb.Item>
           <Breadcrumb.Item>Account #{accountId}</Breadcrumb.Item>
         </Breadcrumb>
-        <Title>{accountData?.name ?? 'null'}</Title>
-        <Title level={4}>Users</Title>
-        <ul>
-          <li>{accountData?.owner_id ?? 'null'} (owner)</li>
-          <li>{accountData?.user_id ?? ' null'}</li>
-        </ul>
-        <Title level={4}>$420.69</Title>
-        <p>Here are your most recent changes</p>
-        <MNTable />
+        <br />
+        <Card>
+          <Title>{accountData?.name ?? 'null'}</Title>
+          <Title level={4}>Users</Title>
+          <ul>
+            <li>{accountData?.owner_id} (owner)</li>
+            <li>{accountData?.user_id}</li>
+          </ul>
+          <Title level={4}>$420.69</Title>
+          <p>Here are your most recent changes</p>
+          <MNTable />
+        </Card>
       </Content>
     </Layout>
   )
