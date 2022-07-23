@@ -152,7 +152,8 @@ export default function Account () {
             <Breadcrumb.Item>
               <Link href="/dashboard">Dashboard</Link>
             </Breadcrumb.Item>
-            <Breadcrumb.Item>Account #{accountId}</Breadcrumb.Item>
+            <Breadcrumb.Item>Account</Breadcrumb.Item>
+            <Breadcrumb.Item>{accountData?.name ?? 'null'}</Breadcrumb.Item>
           </Breadcrumb>
           <br />
           <Card>
@@ -186,10 +187,18 @@ export default function Account () {
                   status: change.status,
                   amount: change.amount,
                   balance: change.balance,
-                  createdAt: change.created_at
+                  createdAt: new Date(change.created_at).toLocaleString(),
                 }
               }) as MNTableChangesData[]}
             />
+          </Card>
+          <br />
+          <Card>
+            <Button
+              type="primary"
+              danger
+              onClick={() => supabase.auth.signOut()}
+            >Sign out</Button>
           </Card>
         </Content>
       </Layout>
