@@ -6,7 +6,7 @@
 CREATE TABLE IF NOT EXISTS public.profiles
 (
     id uuid NOT NULL,
-    username text COLLATE pg_catalog."default" NOT NULL,
+    username text COLLATE pg_catalog."default",
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT profiles_pkey PRIMARY KEY (id),
     CONSTRAINT profiles_id_key UNIQUE (id),
