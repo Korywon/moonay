@@ -23,6 +23,9 @@ TABLESPACE pg_default;
 ALTER TABLE IF EXISTS public.tab_changes
     OWNER to postgres;
 
+ALTER TABLE IF EXISTS public.tab_changes
+    ENABLE ROW LEVEL SECURITY;
+
 GRANT ALL ON TABLE public.tab_changes TO anon;
 
 GRANT ALL ON TABLE public.tab_changes TO authenticated;
