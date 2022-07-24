@@ -1,80 +1,103 @@
-import { Session } from '@supabase/supabase-js'
-import { Breadcrumb, Button, Card, Form, Input, Layout } from 'antd'
+import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
-import useCheckSession from '../hooks/useCheckSession'
-import { supabase } from '../utils/supabaseClient'
-
-const { Content } = Layout
+import {
+  getUser,
+  supabaseClient,
+  supabaseServerClient,
+  withPageAuth,
+} from '@supabase/auth-helpers-nextjs'
+import { useUser } from '@supabase/auth-helpers-react'
+import { Breadcrumb, Button, Card, Form, Input, Layout, message } from 'antd'
+import {
+  LockOutlined,
+  MailOutlined,
+  NumberOutlined,
+  UserOutlined,
+} from '@ant-design/icons'
 
 type ProfileProps = {
   username: string;
-  error: any;
-  status: number,
+  user: any;
 }
 
-export const getServerSideProps = async () => {
-  const props: ProfileProps = {
-    username: '',
-    error: null,
-    status: 0,
-  }
+export const getServerSideProps = withPageAuth({
+  redirectTo: '/',
+  async getServerSideProps (context) {
+    const { user } = await getUser(context)
+    const { data } = await supabaseServerClient(context)
+      .from('profiles')
+      .select('username')
+      .single()
 
-  const { data, error, status } = await supabase
-    .from('profiles')
-    .select('username')
-    .single()
-
-  props.error = error
-  props.status = status
-  props.username = data?.username
-
-  return { props }
-}
+    return {
+      props: {
+        user,
+        username: data?.username || '',
+      },
+    }
+  },
+})
 
 export default function Profile (props: ProfileProps) {
-  const [session, setSession] = useState<Session | null>(supabase.auth.session())
-  const router = useRouter()
-  const [checkSession] = useCheckSession(session, setSession, router)
-  useEffect(() => { checkSession() }, [checkSession])
-
+  const { user, accessToken } = useUser()
   const [form] = Form.useForm()
-  const [username, setUsername] = useState<string>(props.username)
-  const [loading, setLoading] = useState<boolean>(false)
+  const [updating, setUpdating] = useState<boolean>(false)
+  const [changesMade, setChangesMade] = useState<boolean>(false)
 
-  useEffect(() => {
-    form.setFieldsValue({
-      username: props.username,
-      email: session?.user?.email,
-    })
-  }, [form, session, props])
-
-  async function updateProfile (username: string) {
+  const updateUsername = async (newUsername: string) => {
     try {
-      setLoading(true)
-      const user = supabase.auth.user()
-
       const updates = {
         id: user?.id,
-        username,
+        username: newUsername,
       }
 
-      const { error } = await supabase.from('profiles').upsert(updates)
+      const { error } = await supabaseClient.from('profiles').upsert(updates)
 
       if (error) {
         throw error
       }
+      message.success('Username updated!')
     } catch (error: any) {
-      alert(error?.message)
-    } finally {
-      setLoading(false)
+      message.error(error?.message)
     }
+  }
+
+  const updatePassword = async (newPassword: string) => {
+    try {
+      const { error } = await supabaseClient.auth.api.updateUser(
+        accessToken as string,
+        { password: newPassword },
+      )
+
+      if (error) {
+        throw error
+      }
+      form.resetFields(['password'])
+      message.success('Password updated!')
+    } catch (error: any) {
+      message.error(error?.message)
+    }
+  }
+
+  const updateProfile = async () => {
+    setUpdating(true)
+
+    const username: string = form.getFieldValue('username')?.trim()
+    const password: string = form.getFieldValue('password')?.trim()
+
+    console.log(username, password)
+
+    if (username?.length > 0) { await updateUsername(username) }
+    if (password?.length > 0) { await updatePassword(password) }
+
+    setChangesMade(false)
+
+    setUpdating(false)
   }
 
   return (
     <Layout>
-      <Content style={{ padding: '32px' }}>
+      <Layout.Content style={{ padding: '32px' }}>
         <Breadcrumb>
           <Breadcrumb.Item>
             <Link href="/dashboard">Dashboard</Link>
@@ -83,37 +106,47 @@ export default function Profile (props: ProfileProps) {
         </Breadcrumb>
         <br />
         <Card style={{ maxWidth: '512px' }}>
-          <Form form={form} labelCol={{ span: 4 }}>
-            <Form.Item label="ID">
-              <Input value={session?.user?.id} disabled />
+          <Form
+            disabled={updating}
+            form={form}
+            initialValues={{
+              id: props?.user?.id,
+              email: props?.user?.email,
+              username: props?.username,
+            }}
+            labelCol={{ span: 4 }}
+            onValuesChange={() => setChangesMade(true)}
+          >
+            <Form.Item label="ID" name="id">
+              <Input disabled prefix={<NumberOutlined />}/>
             </Form.Item>
-            <Form.Item label="Email">
-              <Input value={session?.user?.email} disabled />
+            <Form.Item label="Email" name="email">
+              <Input disabled prefix={<MailOutlined />}/>
             </Form.Item>
             <Form.Item label="Username" name="username">
-              <Input
-                onChange={(event) => setUsername(event.target.value)}
-                value={username}
-              />
+              <Input prefix={<UserOutlined />}/>
+            </Form.Item>
+            <Form.Item label="Password" name="password">
+              <Input.Password prefix={<LockOutlined />} />
             </Form.Item>
             <Form.Item style={{ textAlign: 'right' }}>
               <Button
                 type="primary"
                 danger
-                onClick={() => supabase.auth.signOut()}
+                onClick={() => supabaseClient.auth.signOut()}
               >Sign out</Button>
               {' '}
               <Button
+                disabled={!changesMade}
                 type="primary"
-                disabled={loading}
-                onClick={() => updateProfile(username)}
+                onClick={() => updateProfile()}
               >
-                { loading ? 'Updating...' : 'Update' }
+                { updating ? 'Updating...' : 'Update' }
               </Button>
             </Form.Item>
           </Form>
         </Card>
-      </Content>
+      </Layout.Content>
     </Layout>
   )
 }
