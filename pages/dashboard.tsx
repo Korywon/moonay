@@ -7,9 +7,6 @@ import { useEffect, useState } from 'react'
 import useCheckSession from '../hooks/useCheckSession'
 import { supabase } from '../utils/supabaseClient'
 
-const { Content } = Layout
-const { Title } = Typography
-
 type MNDashboardProps = {
   username?: string;
   status?: number;
@@ -24,19 +21,30 @@ type DashboardAccount = {
 
 export const getServerSideProps = async () => {
   const props: MNDashboardProps = {
-    username: '',
-    error: undefined,
-    status: 0,
+    username: ''
+  };
+
+  try {
+    const { data, error, status } = await supabase
+      .from('profiles')
+      .select('username')
+      .single()
+
+    props.status = status
+    if (error) throw error
+
+    console.log(data)
+
+    if (!error) {
+      props.username = data?.username
+    }
+  } catch (error) {
+    props.error = error ?? null
+    console.error(error)
+  } finally {
   }
 
-  const { data, error, status } = await supabase
-    .from('profiles')
-    .select('username')
-    .single()
 
-  props.error = error ?? null
-  props.status = status
-  props.username = data?.username
 
   return { props }
 }
@@ -49,27 +57,27 @@ export default function Dashboard (props: MNDashboardProps) {
   useEffect(() => { checkSession() }, [checkSession])
 
   // TODO: Get this server side.
-  const [accounts, setAccounts] = useState<DashboardAccount[]>([])
-  async function getAccounts () {
-    const userId = session?.user?.id
-    const { data, error, status } = await supabase
-      .from('accounts')
-      .select('id, name, owner_id')
-      .or(`owner_id.eq.${userId}, user_id.eq.${userId}`)
+  // const [accounts, setAccounts] = useState<DashboardAccount[]>([])
+  // async function getAccounts () {
+  //   const userId = session?.user?.id
+  //   const { data, error, status } = await supabase
+  //     .from('accounts')
+  //     .select('id, name, owner_id')
+  //     .or(`owner_id.eq.${userId}, user_id.eq.${userId}`)
 
-    if (data) {
-      data as DashboardAccount[]
-      setAccounts(data)
-    } else {
-      error as PostgrestError
-      alert(`${status} ${error.message}`)
-    }
-  }
-  useEffect(() => { getAccounts() }, [])
+  //   if (data) {
+  //     data as DashboardAccount[]
+  //     setAccounts(data)
+  //   } else {
+  //     error as PostgrestError
+  //     alert(`${status} ${error.message}`)
+  //   }
+  // }
+  // useEffect(() => { getAccounts() }, [])
 
   return (
     <Layout>
-      <Content style={{ padding: '32px' }}>
+      <Layout.Content style={{ padding: '32px' }}>
         <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
           <Card>
             <Typography.Title>
@@ -83,7 +91,9 @@ export default function Dashboard (props: MNDashboardProps) {
           </Card>
           <Card>
             <Row>
-              <Col span={12}><Title level={4}>Accounts</Title></Col>
+              <Col span={12}>
+                <Typography.Title level={4}>Accounts</Typography.Title>
+              </Col>
               <Col span={12} style={{ textAlign: 'right' }}>
                 <Link href="/account/create">
                   <Button
@@ -93,7 +103,7 @@ export default function Dashboard (props: MNDashboardProps) {
                 </Link>
               </Col>
             </Row>
-            {
+            {/* {
               accounts.map((acc) => {
                 return (
                   <div key={`account-${acc.id}`}>
@@ -104,10 +114,10 @@ export default function Dashboard (props: MNDashboardProps) {
                   </div>
                 )
               })
-            }
+            } */}
           </Card>
           <Card>
-            <Title level={4}>Settings</Title>
+            <Typography.Title level={4}>Settings</Typography.Title>
             <Link href="/profile">Profile</Link><br/>
           </Card>
           <Card>
@@ -119,7 +129,7 @@ export default function Dashboard (props: MNDashboardProps) {
             >Sign out</Button>
           </Card>
         </Space>
-      </Content>
+      </Layout.Content>
     </Layout>
   )
 }
