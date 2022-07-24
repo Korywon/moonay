@@ -22,29 +22,29 @@ const MNTableChanges = ({ data }: { data: MNTableChangesData[] }) => {
     {
       title: 'Name',
       dataIndex: 'name',
-      key: 'name'
+      key: 'name',
     },
     {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
-      render: StatusBadge
+      render: StatusBadge,
     },
     {
       title: 'Amount',
       dataIndex: 'amount',
-      key: 'amount'
+      key: 'amount',
     },
     {
       title: 'Balance',
       dataIndex: 'balance',
-      key: 'balance'
+      key: 'balance',
     },
     {
       title: 'Created at',
       dataIndex: 'createdAt',
-      key: 'createdAt'
-    }
+      key: 'createdAt',
+    },
   ]
 
   return (

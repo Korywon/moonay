@@ -61,7 +61,7 @@ export default function Account () {
   }
   useEffect(
     () => { if (router.isReady) getAccount() },
-    [session, router.isReady]
+    [session, router.isReady],
   )
 
   // TODO: Get this server side.
@@ -91,7 +91,7 @@ export default function Account () {
         const calcData = data.map((change, index) => {
           return {
             ...change,
-            balance: balances[index]
+            balance: balances[index],
           }
         })
 
@@ -103,7 +103,7 @@ export default function Account () {
   }
   useEffect(
     () => { if (router.isReady) getChanges() },
-    [session, router.isReady]
+    [session, router.isReady],
   )
 
   const [form] = Form.useForm()
@@ -114,7 +114,7 @@ export default function Account () {
       user_id: session?.user?.id,
       name: form.getFieldValue('name'),
       amount: form.getFieldValue('amount'),
-      status: 'Done'
+      status: 'Done',
     }
     const { error, status } = await supabase
       .from('changes')
@@ -187,7 +187,7 @@ export default function Account () {
                   status: change.status,
                   amount: change.amount,
                   balance: change.balance,
-                  createdAt: new Date(change.created_at).toLocaleString()
+                  createdAt: new Date(change.created_at).toLocaleString(),
                 }
               }) as MNTableChangesData[]}
             />

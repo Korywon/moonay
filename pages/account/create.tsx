@@ -23,7 +23,7 @@ export default function Create () {
       .from('accounts')
       .insert(
         [{ owner_id: session?.user?.id, user_id: userId, name: accountName }],
-        { returning: 'representation' }
+        { returning: 'representation' },
       )
 
     if (data) {

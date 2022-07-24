@@ -18,7 +18,7 @@ export const getServerSideProps = async () => {
   const props: ProfileProps = {
     username: '',
     error: null,
-    status: 0
+    status: 0,
   }
 
   const { data, error, status } = await supabase
@@ -46,7 +46,7 @@ export default function Profile (props: ProfileProps) {
   useEffect(() => {
     form.setFieldsValue({
       username: props.username,
-      email: session?.user?.email
+      email: session?.user?.email,
     })
   }, [form, session, props])
 
@@ -57,7 +57,7 @@ export default function Profile (props: ProfileProps) {
 
       const updates = {
         id: user?.id,
-        username
+        username,
       }
 
       const { error } = await supabase.from('profiles').upsert(updates)

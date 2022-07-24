@@ -26,7 +26,7 @@ export const getServerSideProps = async () => {
   const props: MNDashboardProps = {
     username: '',
     error: undefined,
-    status: 0
+    status: 0,
   }
 
   const { data, error, status } = await supabase
