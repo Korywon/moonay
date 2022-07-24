@@ -1,12 +1,11 @@
-import { DesktopOutlined, FileOutlined, PieChartOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons'
-import { supabaseClient, supabaseServerClient, withPageAuth } from '@supabase/auth-helpers-nextjs'
-import { Button, Card, Col, Layout, Menu, MenuProps, Row, Space, Typography } from 'antd'
-import { Header } from 'antd/lib/layout/layout'
-import Sider from 'antd/lib/layout/Sider'
-import MenuItem from 'antd/lib/menu/MenuItem'
+import {
+  supabaseClient,
+  supabaseServerClient,
+  withPageAuth,
+} from '@supabase/auth-helpers-nextjs'
+import { Button, Card, Col, Layout, Row, Space, Typography } from 'antd'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
 
 type MNDashboardProps = {
   username?: string;

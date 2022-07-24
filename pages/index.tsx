@@ -1,12 +1,9 @@
-import { Session } from '@supabase/supabase-js'
 import { Layout, message } from 'antd'
 import type { NextPage } from 'next'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import MNSignIn from '../components/MNSignIn'
 import { useRouter } from 'next/router'
 import { useUser } from '@supabase/auth-helpers-react'
-import { supabase } from '../utils/supabaseClient'
-import { supabaseClient } from '@supabase/auth-helpers-nextjs'
 
 const { Content } = Layout
 
@@ -23,7 +20,7 @@ const Home: NextPage = () => {
 
     if (type === 'recovery') router.push('/profile')
     else if (user) router.push('/dashboard')
-  }, [router, user])
+  }, [router, user, error])
 
   return (
     <>
