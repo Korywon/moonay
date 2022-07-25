@@ -1,32 +1,67 @@
 import { LogoutOutlined, PlusOutlined } from '@ant-design/icons'
 import {
+  getUser,
   supabaseClient,
   supabaseServerClient,
   withPageAuth,
 } from '@supabase/auth-helpers-nextjs'
 import { Button, Card, Col, Layout, Row, Space, Typography } from 'antd'
+import { GetServerSidePropsContext, NextApiRequest } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
 type MNDashboardProps = {
   username?: string;
-  status?: number;
-  error?: any;
+  tabs?: any[];
 } | null
+
+const getUsername = async (
+  context: GetServerSidePropsContext | { req: NextApiRequest; }
+) => {
+  const { data } = await supabaseServerClient(context)
+    .from('profiles')
+    .select('username')
+    .single()
+
+  return data
+}
+
+const getTabs = async (context: any) => {
+  const { user } = await getUser(context)
+  const { data } = await supabaseServerClient(context)
+    .from('tabs')
+    .select('id,name')
+    .eq('owner_id', user?.id)
+
+  return data
+}
 
 export const getServerSideProps = withPageAuth({
   redirectTo: '/',
   async getServerSideProps (context) {
-    const { data } = await supabaseServerClient(context)
-      .from('profiles')
-      .select('username')
-      .single()
+    const username = await getUsername(context)
+    const tabs = await getTabs(context)
 
-    return { props: { username: data?.username || '' } }
+    return {
+      props: {
+        username: username || '',
+        tabs: tabs || '',
+      }
+    }
   },
 })
 
 export default function Dashboard (props: MNDashboardProps) {
+  const DashboardTabs = () => {
+    const tabs = (props?.tabs?.map((tab, index) => {return (
+      <li key={`${index}-${tab.id}-${tab.name}`}>
+        <Link href={`/tab/${tab.id}`}>{tab.name}</Link>
+      </li>
+    )}))
+    return (<ol>{ tabs }</ol>)
+  }
+
+
   return (
     <Layout>
       <Layout.Content style={{ padding: '32px' }}>
@@ -52,10 +87,11 @@ export default function Dashboard (props: MNDashboardProps) {
                     style={{ maxWidth: '256px' }}
                     type="primary"
                   >
-                    <PlusOutlined />Create tab
+                    <PlusOutlined />{' '}Create tab
                   </Button>
                 </Link>
               </Col>
+              <DashboardTabs />
             </Row>
           </Card>
           <Card>
