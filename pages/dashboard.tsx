@@ -23,7 +23,7 @@ const getUsername = async (
     .select('username')
     .single()
 
-  return data
+  return data?.username
 }
 
 const getTabs = async (context: any) => {
@@ -40,6 +40,9 @@ export const getServerSideProps = withPageAuth({
   redirectTo: '/',
   async getServerSideProps (context) {
     const username = await getUsername(context)
+
+    if (!username) return { redirect: { destination: '/profile' }, props: { } }
+
     const tabs = await getTabs(context)
 
     return {
@@ -52,16 +55,6 @@ export const getServerSideProps = withPageAuth({
 })
 
 export default function Dashboard (props: MNDashboardProps) {
-  const DashboardTabs = () => {
-    const tabs = (props?.tabs?.map((tab, index) => {return (
-      <li key={`${index}-${tab.id}-${tab.name}`}>
-        <Link href={`/tab/${tab.id}`}>{tab.name}</Link>
-      </li>
-    )}))
-    return (<ol>{ tabs }</ol>)
-  }
-
-
   return (
     <Layout>
       <Layout.Content style={{ padding: '32px' }}>
@@ -91,7 +84,17 @@ export default function Dashboard (props: MNDashboardProps) {
                   </Button>
                 </Link>
               </Col>
-              <DashboardTabs />
+
+            <ol>
+              { props?.tabs
+                ? props?.tabs?.map((tab, index) => {return (
+                  <li key={`${index}-${tab.id}-${tab.name}`}>
+                    <Link href={`/tab/${tab.id}`}>{tab.name}</Link>
+                  </li>
+                )})
+                : <></>
+              }
+            </ol>
             </Row>
           </Card>
           <Card>

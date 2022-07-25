@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   getUser,
@@ -16,8 +16,10 @@ import {
   SaveOutlined,
   UserOutlined,
 } from '@ant-design/icons'
+import { useRouter } from 'next/router'
 
 type ProfileProps = {
+  noProfile: boolean;
   username: string;
   user: any;
 }
@@ -33,6 +35,7 @@ export const getServerSideProps = withPageAuth({
 
     return {
       props: {
+        noProfile: !data?.username,
         user,
         username: data?.username || '',
       },
@@ -42,9 +45,16 @@ export const getServerSideProps = withPageAuth({
 
 export default function Profile (props: ProfileProps) {
   const { user, accessToken } = useUser()
+  const router = useRouter()
   const [form] = Form.useForm()
   const [updating, setUpdating] = useState<boolean>(false)
   const [changesMade, setChangesMade] = useState<boolean>(false)
+
+  useEffect(() => {
+    console.log(router.isReady)
+    if (router.isReady && props?.noProfile)
+      message.info('Please set a username')
+  }, [props, router.isReady])
 
   const updateUsername = async (newUsername: string) => {
     try {
