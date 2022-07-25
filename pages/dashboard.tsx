@@ -1,3 +1,4 @@
+import { LogoutOutlined, PlusOutlined } from '@ant-design/icons'
 import {
   supabaseClient,
   supabaseServerClient,
@@ -43,14 +44,16 @@ export default function Dashboard (props: MNDashboardProps) {
           <Card>
             <Row>
               <Col span={12}>
-                <Typography.Title level={4}>Accounts</Typography.Title>
+                <Typography.Title level={4}>Tabs</Typography.Title>
               </Col>
               <Col span={12} style={{ textAlign: 'right' }}>
-                <Link href="/account/create">
+                <Link href="/tab/create">
                   <Button
                     style={{ maxWidth: '256px' }}
                     type="primary"
-                  >Create account</Button>
+                  >
+                    <PlusOutlined />Create tab
+                  </Button>
                 </Link>
               </Col>
             </Row>
@@ -66,7 +69,9 @@ export default function Dashboard (props: MNDashboardProps) {
               onClick={() => supabaseClient.auth.signOut()}
               style={{ maxWidth: '256px' }}
               danger
-            >Sign out</Button>
+            >
+              <LogoutOutlined />Sign out
+            </Button>
           </Card>
         </Space>
       </Layout.Content>

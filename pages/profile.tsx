@@ -10,8 +10,10 @@ import { useUser } from '@supabase/auth-helpers-react'
 import { Breadcrumb, Button, Card, Form, Input, Layout, message } from 'antd'
 import {
   LockOutlined,
+  LogoutOutlined,
   MailOutlined,
   NumberOutlined,
+  SaveOutlined,
   UserOutlined,
 } from '@ant-design/icons'
 
@@ -134,14 +136,16 @@ export default function Profile (props: ProfileProps) {
                 type="primary"
                 danger
                 onClick={() => supabaseClient.auth.signOut()}
-              >Sign out</Button>
+              >
+                <LogoutOutlined />Sign out
+              </Button>
               {' '}
               <Button
                 disabled={!changesMade}
                 type="primary"
                 onClick={() => updateProfile()}
               >
-                { updating ? 'Updating...' : 'Update' }
+                <SaveOutlined />{ updating ? 'Updating...' : 'Update' }
               </Button>
             </Form.Item>
           </Form>

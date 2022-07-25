@@ -1,4 +1,6 @@
-import { PostgrestError, Session } from '@supabase/supabase-js'
+import { supabaseClient } from '@supabase/auth-helpers-nextjs'
+import { useUser } from '@supabase/auth-helpers-react'
+import { PostgrestError } from '@supabase/supabase-js'
 import { Breadcrumb, Button, Card, Form, Input, Layout } from 'antd'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
@@ -9,25 +11,24 @@ import { supabase } from '../../utils/supabaseClient'
 const { Content } = Layout
 
 export default function Create () {
-  const [session, setSession] = useState<Session | null>(supabase.auth.session())
+  const { user } = useUser()
   const router = useRouter()
-  const [checkSession] = useCheckSession(session, setSession, router)
-  useEffect(() => { checkSession() }, [checkSession])
 
-  const [accountName, setAccountName] = useState<string>('')
+
+  const [tabName, setTabName] = useState<string>('')
   const [userId, setUserId] = useState<string>('')
   const [loading] = useState<boolean>()
 
-  async function createAccount () {
-    const { data, error, status } = await supabase
-      .from('accounts')
+  async function createTab () {
+    const { data, error, status } = await supabaseClient
+      .from('tabs')
       .insert(
-        [{ owner_id: session?.user?.id, user_id: userId, name: accountName }],
+        [{ owner_id: user?.id, user_id: userId, name: tabName }],
         { returning: 'representation' },
       )
 
     if (data) {
-      router.push(`/account/${data[0].id}`)
+      router.push(`/tab/${data[0].id}`)
     } else if (error) {
       error as PostgrestError
       alert(`${status} ${error.message}`)
@@ -41,16 +42,16 @@ export default function Create () {
           <Breadcrumb.Item>
             <Link href="/dashboard">Dashboard</Link>
           </Breadcrumb.Item>
-          <Breadcrumb.Item>Account</Breadcrumb.Item>
+          <Breadcrumb.Item>Tab</Breadcrumb.Item>
           <Breadcrumb.Item>Create</Breadcrumb.Item>
         </Breadcrumb>
         <br />
         <Card style={{ maxWidth: '512px' }}>
           <Form labelCol={{ span: 8 }} style={{ maxWidth: '512px' }}>
-            <Form.Item label="Account name">
+            <Form.Item label="Tab name">
               <Input
-                onChange={(event) => { setAccountName(event?.target.value) }}
-                value={accountName}
+                onChange={(event) => { setTabName(event?.target.value) }}
+                value={tabName}
               />
             </Form.Item>
             <Form.Item label="User ID">
@@ -63,7 +64,7 @@ export default function Create () {
               <Button
                 type="primary"
                 disabled={loading}
-                onClick={createAccount}
+                onClick={createTab}
               >
                 { loading ? 'Creating...' : 'Create' }
               </Button>
