@@ -1,29 +1,26 @@
+import { IdcardOutlined, LoadingOutlined, PlusOutlined } from '@ant-design/icons'
 import { supabaseClient } from '@supabase/auth-helpers-nextjs'
 import { useUser } from '@supabase/auth-helpers-react'
 import { PostgrestError } from '@supabase/supabase-js'
-import { Breadcrumb, Button, Card, Form, Input, Layout } from 'antd'
+import { Breadcrumb, Button, Card, Form, Input, Layout, message } from 'antd'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
-import useCheckSession from '../../hooks/useCheckSession'
-import { supabase } from '../../utils/supabaseClient'
+import { useState } from 'react'
 
 const { Content } = Layout
 
 export default function Create () {
   const { user } = useUser()
   const router = useRouter()
-
-
-  const [tabName, setTabName] = useState<string>('')
-  const [userId, setUserId] = useState<string>('')
-  const [loading] = useState<boolean>()
+  const [form] = Form.useForm()
+  const [creating] = useState<boolean>()
 
   async function createTab () {
+    const tabName = form.getFieldValue('tabName')
     const { data, error, status } = await supabaseClient
       .from('tabs')
       .insert(
-        [{ owner_id: user?.id, user_id: userId, name: tabName }],
+        [{ owner_id: user?.id, name: tabName }],
         { returning: 'representation' },
       )
 
@@ -31,7 +28,7 @@ export default function Create () {
       router.push(`/tab/${data[0].id}`)
     } else if (error) {
       error as PostgrestError
-      alert(`${status} ${error.message}`)
+      message.error(`${status} ${error.message}`)
     }
   }
 
@@ -47,26 +44,24 @@ export default function Create () {
         </Breadcrumb>
         <br />
         <Card style={{ maxWidth: '512px' }}>
-          <Form labelCol={{ span: 8 }} style={{ maxWidth: '512px' }}>
-            <Form.Item label="Tab name">
-              <Input
-                onChange={(event) => { setTabName(event?.target.value) }}
-                value={tabName}
-              />
-            </Form.Item>
-            <Form.Item label="User ID">
-              <Input
-                onChange={(event) => { setUserId(event?.target.value) }}
-                value={userId}
-              />
+          <Form
+            form={form}
+            labelCol={{ span: 8 }}
+            style={{ maxWidth: '512px' }}
+          >
+            <Form.Item>
+              <Input placeholder="Tab name" prefix={<IdcardOutlined />}/>
             </Form.Item>
             <Form.Item style={{ textAlign: 'right' }}>
               <Button
                 type="primary"
-                disabled={loading}
+                disabled={creating}
                 onClick={createTab}
               >
-                { loading ? 'Creating...' : 'Create' }
+                { creating
+                  ? <><LoadingOutlined />{' '}Creating...</>
+                  : <><PlusOutlined />{' '}Create</>
+                }
               </Button>
             </Form.Item>
           </Form>
