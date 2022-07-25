@@ -49,7 +49,7 @@ export default function Create () {
             labelCol={{ span: 8 }}
             style={{ maxWidth: '512px' }}
           >
-            <Form.Item>
+            <Form.Item name="tabName">
               <Input placeholder="Tab name" prefix={<IdcardOutlined />}/>
             </Form.Item>
             <Form.Item style={{ textAlign: 'right' }}>
