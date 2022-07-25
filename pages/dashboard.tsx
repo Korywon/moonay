@@ -16,7 +16,7 @@ type MNDashboardProps = {
 } | null
 
 const getUsername = async (
-  context: GetServerSidePropsContext | { req: NextApiRequest; }
+  context: GetServerSidePropsContext | { req: NextApiRequest; },
 ) => {
   const { data } = await supabaseServerClient(context)
     .from('profiles')
@@ -49,7 +49,7 @@ export const getServerSideProps = withPageAuth({
       props: {
         username: username || '',
         tabs: tabs || '',
-      }
+      },
     }
   },
 })
@@ -87,11 +87,13 @@ export default function Dashboard (props: MNDashboardProps) {
 
             <ol>
               { props?.tabs
-                ? props?.tabs?.map((tab, index) => {return (
+                ? props?.tabs?.map((tab, index) => {
+                  return (
                   <li key={`${index}-${tab.id}-${tab.name}`}>
                     <Link href={`/tab/${tab.id}`}>{tab.name}</Link>
                   </li>
-                )})
+                  )
+                })
                 : <></>
               }
             </ol>

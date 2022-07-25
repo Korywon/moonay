@@ -51,8 +51,7 @@ export default function Profile (props: ProfileProps) {
   const [changesMade, setChangesMade] = useState<boolean>(false)
 
   useEffect(() => {
-    if (router.isReady && props?.noProfile)
-      message.info('Please set a username')
+    if (router.isReady && props?.noProfile) { message.info('Please set a username') }
   }, [props, router.isReady])
 
   const updateUsername = async (newUsername: string) => {

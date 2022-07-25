@@ -6,7 +6,6 @@ import {
 } from '@supabase/auth-helpers-nextjs'
 import { useUser } from '@supabase/auth-helpers-react'
 import { PostgrestError, User } from '@supabase/supabase-js'
-import { Auth } from '@supabase/ui'
 import {
   Breadcrumb,
   Button,
@@ -66,7 +65,7 @@ const getTabChanges = async (tabId: number) => {
     .from('tab_changes')
     .select('name, amount, created_at, profiles(username)')
     .eq('tab_id', tabId)
-    .order('created_at', { 'ascending': false })
+    .order('created_at', { ascending: false })
   return { data, error, status }
 }
 
@@ -85,16 +84,16 @@ export const getServerSideProps = withPageAuth({
       props: {
         tab,
         tabChanges,
-      }
+      },
     }
-  }
+  },
 })
 
 export default function Tab (
   props: {
     tab: TabData,
     tabChanges: TabChangeData[],
-  }
+  },
 ) {
   const { user } = useUser()
   const router = useRouter()
