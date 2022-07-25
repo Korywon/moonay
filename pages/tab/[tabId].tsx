@@ -1,6 +1,12 @@
-import { getUser, supabaseClient, withPageAuth } from '@supabase/auth-helpers-nextjs'
+import { LogoutOutlined, PlusOutlined } from '@ant-design/icons'
+import {
+  getUser,
+  supabaseClient,
+  withPageAuth,
+} from '@supabase/auth-helpers-nextjs'
 import { useUser } from '@supabase/auth-helpers-react'
 import { PostgrestError, User } from '@supabase/supabase-js'
+import { Auth } from '@supabase/ui'
 import {
   Breadcrumb,
   Button,
@@ -17,7 +23,7 @@ import {
 } from 'antd'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import MNTableChanges, {
   MNTableChangesData,
 } from '../../components/MNTableChanges'
@@ -29,25 +35,40 @@ const { Content } = Layout
 type TabData = {
   name: string;
   owner_id: string;
+  owner_profile: {
+    username: string;
+  };
   created_at: string;
 } | null;
 
-type ChangeData = {
+type TabChangeData = {
   name: string;
   status: string;
   amount: number;
-  balance: number;
+  profiles: {
+    username: string;
+  };
   created_at: string;
 }
 
-const getTab = async (user: any, tabId: number) => {
-  const { data, error } = await supabaseClient
+const getTab = async (user: User, tabId: number) => {
+  const { data, error, status } = await supabaseClient
     .from('tabs')
-    .select('name, owner_id, created_at')
+    .select('name, owner_id, owner_profile:profiles!tabs_owner_id_fkey(username), created_at')
     .or(`owner_id.eq.${user?.id}`)
     .eq('id', tabId)
     .single()
-  return { data, error }
+  console.log(data, error, status)
+  return { data, error, status }
+}
+
+const getTabChanges = async (tabId: number) => {
+  const { data, error, status } = await supabaseClient
+    .from('tab_changes')
+    .select('name, amount, created_at, profiles(username)')
+    .eq('tab_id', tabId)
+    .order('created_at', { 'ascending': false })
+  return { data, error, status }
 }
 
 export const getServerSideProps = withPageAuth({
@@ -55,11 +76,16 @@ export const getServerSideProps = withPageAuth({
   async getServerSideProps (context) {
     const { user } = await getUser(context)
     const { tabId } = context.query as any
-    const { data: tabData } = await getTab(user, Number.parseInt(tabId))
+
+    const tabIdNum = Number.parseInt(tabId)
+
+    const { data: tab } = await getTab(user, tabIdNum)
+    const { data: tabChanges } = await getTabChanges(tabIdNum)
 
     return {
       props: {
-        tab: tabData
+        tab,
+        tabChanges,
       }
     }
   }
@@ -67,54 +93,28 @@ export const getServerSideProps = withPageAuth({
 
 export default function Tab (
   props: {
-    tab: any,
+    tab: TabData,
+    tabChanges: TabChangeData[],
   }
 ) {
   const { user } = useUser()
   const router = useRouter()
   const { tabId } = router.query
 
-  // TODO: Get this server side.
-  const [changes, setChanges] = useState<ChangeData[]>()
-  // async function getChanges () {
-  //   try {
-  //     const { data, error, status } = await supabase
-  //       .from('changes')
-  //       .select('name, status, amount, user_id, created_at, updated_at')
-  //       .eq('tab_id', tabId)
+  // Calculates the balance for each change.
+  const [balances, setBalances] = useState<number[]>([])
+  useEffect(() => {
+    if (router.isReady && props?.tabChanges?.length > 0) {
+      const amounts = props.tabChanges.map(obj => obj.amount).reverse()
+      const balances: number[] = []
+      amounts.forEach((amt, i) => {
+        if (i === 0) balances.push(amt)
+        else balances.push(amt + balances[i - 1])
+      })
 
-  //     if (error && status !== 406) {
-  //       throw error
-  //     }
-
-  //     if (data) {
-  //       // Calculates the balance for each change.
-  //       // TODO: Reverse can be pretty expensive. Change it so it goes
-  //       // backwards with the ordering happening at the server.
-  //       const amounts = data.map(obj => obj.amount)
-  //       const balances: number[] = []
-  //       amounts.forEach((amt, i) => {
-  //         if (i === 0) balances.push(amt)
-  //         else balances.push(amt + balances[i - 1])
-  //       })
-
-  //       const calcData = data.map((change, index) => {
-  //         return {
-  //           ...change,
-  //           balance: balances[index],
-  //         }
-  //       })
-
-  //       setChanges(calcData.reverse())
-  //     }
-  //   } catch (error: any) {
-  //     alert(error?.message)
-  //   }
-  // }
-  // useEffect(
-  //   () => { if (router.isReady) getChanges() },
-  //   [router.isReady],
-  // )
+      setBalances(balances.reverse())
+    }
+  }, [router.isReady, props])
 
   const [form] = Form.useForm()
   const [modalVisible, setModalVisible] = useState<boolean>(false)
@@ -124,16 +124,14 @@ export default function Tab (
       user_id: user?.id,
       name: form.getFieldValue('name'),
       amount: form.getFieldValue('amount'),
-      status: 'Done',
     }
-    const { error, status } = await supabase
-      .from('changes')
+    const { error, status } = await supabaseClient
+      .from('tab_changes')
       .insert([newData])
 
     if (error) {
       error as PostgrestError
-      console.error(newData)
-      alert(`${status} ${error.message}`)
+      message.error(`${status} ${error.message}`)
     }
     setModalVisible(false)
     router.replace(router.asPath)
@@ -170,13 +168,15 @@ export default function Tab (
             <Title>{props?.tab?.name ?? 'null'}</Title>
             <Title level={4}>Users</Title>
             <Row>
-              <Col span={12}>{props?.tab?.owner_id ?? 'null'} (owner)</Col>
+              <Col span={12}>
+                {props?.tab?.owner_profile?.username ?? 'null'} (owner)
+              </Col>
             </Row>
             <br />
             <Title level={4}>Balance</Title>
             <Row>
               <Col span={12}>
-                  ${changes?.reduce((accumulator, change) => {
+                  ${props?.tabChanges?.reduce((accumulator, change) => {
                 return accumulator + change.amount
               }, 0)}
               </Col>
@@ -184,18 +184,20 @@ export default function Tab (
                 <Button
                   type="primary"
                   onClick={() => { setModalVisible(true) }}
-                >Create change</Button>
+                >
+                  <PlusOutlined />{' '}Create change
+                </Button>
               </Col>
             </Row>
             <br />
             <MNTableChanges
-              data={changes?.map((change, index) => {
+              data={props?.tabChanges?.map((change, index) => {
                 return {
                   key: index,
                   name: change.name,
-                  status: change.status,
                   amount: change.amount,
-                  balance: change.balance,
+                  balance: balances[index],
+                  username: change.profiles.username,
                   createdAt: new Date(change.created_at).toLocaleString(),
                 }
               }) as MNTableChangesData[]}
@@ -207,7 +209,9 @@ export default function Tab (
               type="primary"
               danger
               onClick={() => supabase.auth.signOut()}
-            >Sign out</Button>
+            >
+              <LogoutOutlined />{' '}Sign out
+            </Button>
           </Card>
         </Content>
       </Layout>

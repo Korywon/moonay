@@ -1,19 +1,11 @@
-import { Badge, Table } from 'antd'
-
-const StatusBadge = (status: string) => {
-  return (
-    <span>
-      <Badge status="success" />{status}
-    </span>
-  )
-}
+import { Table } from 'antd'
 
 export type MNTableChangesData = {
   key: number;
   name: string;
-  status: string;
   amount: number;
   balance: number;
+  username: string,
   createdAt: string;
 }
 
@@ -25,12 +17,6 @@ const MNTableChanges = ({ data }: { data: MNTableChangesData[] }) => {
       key: 'name',
     },
     {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      render: StatusBadge,
-    },
-    {
       title: 'Amount',
       dataIndex: 'amount',
       key: 'amount',
@@ -39,6 +25,11 @@ const MNTableChanges = ({ data }: { data: MNTableChangesData[] }) => {
       title: 'Balance',
       dataIndex: 'balance',
       key: 'balance',
+    },
+    {
+      title: 'Username',
+      dataIndex: 'username',
+      key: 'username',
     },
     {
       title: 'Created at',

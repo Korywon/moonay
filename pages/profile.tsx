@@ -51,7 +51,6 @@ export default function Profile (props: ProfileProps) {
   const [changesMade, setChangesMade] = useState<boolean>(false)
 
   useEffect(() => {
-    console.log(router.isReady)
     if (router.isReady && props?.noProfile)
       message.info('Please set a username')
   }, [props, router.isReady])
@@ -64,6 +63,8 @@ export default function Profile (props: ProfileProps) {
       }
 
       const { error } = await supabaseClient.from('profiles').upsert(updates)
+
+      console.log(user?.id)
 
       if (error) {
         throw error
@@ -96,8 +97,6 @@ export default function Profile (props: ProfileProps) {
 
     const username: string = form.getFieldValue('username')?.trim()
     const password: string = form.getFieldValue('password')?.trim()
-
-    console.log(username, password)
 
     if (username?.length > 0) { await updateUsername(username) }
     if (password?.length > 0) { await updatePassword(password) }
