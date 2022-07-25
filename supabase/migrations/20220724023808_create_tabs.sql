@@ -10,7 +10,11 @@ CREATE TABLE IF NOT EXISTS public.tabs
     name text COLLATE pg_catalog."default" NOT NULL,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT tabs_pkey PRIMARY KEY (id),
-    CONSTRAINT tabs_id_key UNIQUE (id)
+    CONSTRAINT tabs_id_key UNIQUE (id),
+    CONSTRAINT tabs_owner_id_fkey FOREIGN KEY (owner_id)
+        REFERENCES auth.users (id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
 )
 
 TABLESPACE pg_default;
