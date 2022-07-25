@@ -64,8 +64,6 @@ export default function Profile (props: ProfileProps) {
 
       const { error } = await supabaseClient.from('profiles').upsert(updates)
 
-      console.log(user?.id)
-
       if (error) {
         throw error
       }

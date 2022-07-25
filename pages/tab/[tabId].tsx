@@ -58,7 +58,6 @@ const getTab = async (user: User, tabId: number) => {
     .or(`owner_id.eq.${user?.id}`)
     .eq('id', tabId)
     .single()
-  console.log(data, error, status)
   return { data, error, status }
 }
 
