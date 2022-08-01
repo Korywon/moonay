@@ -17,7 +17,10 @@ type MNDashboardProps = {
 } | null
 
 const getUsername = async (
-  context: GetServerSidePropsContext | { req: NextApiRequest; res: NextApiResponse; },
+  context: GetServerSidePropsContext | {
+    req: NextApiRequest;
+    res: NextApiResponse;
+  },
 ) => {
   const { user } = await getUser(context)
   const { data } = await supabaseServerClient(context)
