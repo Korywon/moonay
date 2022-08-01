@@ -28,7 +28,6 @@ import MNSignOut from '../../components/MNSignOut'
 import MNTableChanges, {
   MNTableChangesData,
 } from '../../components/MNTableChanges'
-import { supabase } from '../../utils/supabaseClient'
 
 const { Title } = Typography
 const { Content } = Layout
@@ -63,9 +62,9 @@ const getTab = async (user: User, tabId: number) => {
   const { data, error, status } = await supabaseClient
     .from('tabs')
     .select('name, owner_id, owner_profile:profiles!tabs_owner_id_fkey(username), created_at')
-    .or(`owner_id.eq.${user?.id}`)
     .eq('id', tabId)
     .single()
+  console.log(data, error)
   return { data, error, status }
 }
 
