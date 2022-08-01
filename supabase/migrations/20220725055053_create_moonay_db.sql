@@ -42,7 +42,7 @@ CREATE POLICY "Enable select for authenticated users only"
     AS PERMISSIVE
     FOR SELECT
     TO authenticated
-    USING ((auth.uid() = id));
+    USING (true);
 CREATE POLICY "Enable update for authenticated users only"
     ON public.profiles
     AS PERMISSIVE

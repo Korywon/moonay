@@ -1,4 +1,4 @@
-import { LogoutOutlined, PlusOutlined } from '@ant-design/icons'
+import { PlusOutlined } from '@ant-design/icons'
 import {
   getUser,
   supabaseClient,
@@ -18,11 +18,13 @@ import {
   message,
   Modal,
   Row,
+  Tabs,
   Typography,
 } from 'antd'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
+import MNSignOut from '../../components/MNSignOut'
 import MNTableChanges, {
   MNTableChangesData,
 } from '../../components/MNTableChanges'
@@ -50,6 +52,13 @@ type TabChangeData = {
   created_at: string;
 }
 
+type TabUser = {
+  profiles: {
+    user_id: string;
+    username: string;
+  };
+}
+
 const getTab = async (user: User, tabId: number) => {
   const { data, error, status } = await supabaseClient
     .from('tabs')
@@ -69,6 +78,14 @@ const getTabChanges = async (tabId: number) => {
   return { data, error, status }
 }
 
+const getTabUsers = async (tabId: number) => {
+  const { data, error, status } = await supabaseClient
+    .from('tab_users')
+    .select('user_id, profiles(username)')
+    .eq('tab_id', tabId)
+  return { data, error, status }
+}
+
 export const getServerSideProps = withPageAuth({
   redirectTo: '/',
   async getServerSideProps (context) {
@@ -79,11 +96,13 @@ export const getServerSideProps = withPageAuth({
 
     const { data: tab } = await getTab(user, tabIdNum)
     const { data: tabChanges } = await getTabChanges(tabIdNum)
+    const { data: tabUsers } = await getTabUsers(tabIdNum)
 
     return {
       props: {
         tab,
         tabChanges,
+        tabUsers,
       },
     }
   },
@@ -93,6 +112,7 @@ export default function Tab (
   props: {
     tab: TabData,
     tabChanges: TabChangeData[],
+    tabUsers: TabUser[],
   },
 ) {
   const { user } = useUser()
@@ -135,6 +155,51 @@ export default function Tab (
     router.replace(router.asPath)
   }
 
+  const [addUserForm] = Form.useForm()
+  const [addUserModalVisible, setAddUserModalVisible] = useState<boolean>(false)
+  const addUser = async () => {
+    const username: string = addUserForm.getFieldValue('username')
+
+    if (!username || username?.length < 0) {
+      message.error('Username can not be blank')
+      return
+    }
+
+    const {
+      data: userData,
+      error: userError,
+    } = await supabaseClient
+      .from('profiles')
+      .select()
+      .eq('username', username)
+      .single()
+
+    if (userError) {
+      userError as PostgrestError
+      message.error(`${username} does not exist`)
+      return
+    }
+
+    const newTabUser = {
+      tab_id: tabId,
+      user_id: userData?.id,
+    }
+
+    const { error, status } = await supabaseClient
+      .from('tab_users')
+      .insert([newTabUser])
+
+    if (error) {
+      error as PostgrestError
+      message.error('Unable to add user to tab')
+      console.error(`${status} ${error.message}`)
+      return
+    }
+
+    setAddUserModalVisible(false)
+    router.replace(router.asPath)
+  }
+
   return (
     <>
       <Modal
@@ -148,7 +213,19 @@ export default function Tab (
             <Input />
           </Form.Item>
           <Form.Item label="Change amount" name="amount">
-            <InputNumber step="0.01"/>
+            <InputNumber step="0.01" />
+          </Form.Item>
+        </Form>
+      </Modal>
+      <Modal
+        title="Add new user"
+        onOk={addUser}
+        onCancel={() => setAddUserModalVisible(false)}
+        visible={addUserModalVisible}
+      >
+        <Form form={addUserForm} labelCol={{ span: 8 }}>
+          <Form.Item label="Username" name="username">
+            <Input />
           </Form.Item>
         </Form>
       </Modal>
@@ -163,54 +240,69 @@ export default function Tab (
           </Breadcrumb>
           <br />
           <Card>
-            <Title>{props?.tab?.name ?? 'null'}</Title>
-            <Title level={4}>Users</Title>
-            <Row>
-              <Col span={12}>
-                {props?.tab?.owner_profile?.username ?? 'null'} (owner)
-              </Col>
-            </Row>
-            <br />
-            <Title level={4}>Balance</Title>
-            <Row>
-              <Col span={12}>
-                  ${props?.tabChanges?.reduce((accumulator, change) => {
-                return accumulator + change.amount
-              }, 0)}
-              </Col>
-              <Col span={12} style={{ textAlign: 'right' }}>
-                <Button
-                  type="primary"
-                  onClick={() => { setModalVisible(true) }}
-                >
-                  <PlusOutlined />{' '}Create change
-                </Button>
-              </Col>
-            </Row>
-            <br />
-            <MNTableChanges
-              data={props?.tabChanges?.map((change, index) => {
-                return {
-                  key: index,
-                  name: change.name,
-                  amount: change.amount,
-                  balance: balances[index],
-                  username: change.profiles.username,
-                  createdAt: new Date(change.created_at).toLocaleString(),
-                }
-              }) as MNTableChangesData[]}
-            />
+            <Tabs>
+              <Tabs.TabPane tab="Changes" key="tabpane-changes">
+                <Title>{props?.tab?.name ?? 'null'}</Title>
+                <br />
+                <Title level={4}>Balance</Title>
+                <Row>
+                  <Col span={12}>
+                    ${props?.tabChanges?.reduce((accumulator, change) => {
+                    return accumulator + change.amount
+                  }, 0)}
+                  </Col>
+                  <Col span={12} style={{ textAlign: 'right' }}>
+                    <Button
+                      type="primary"
+                      onClick={() => { setModalVisible(true) }}
+                    >
+                      <PlusOutlined />{' '}Create change
+                    </Button>
+                  </Col>
+                </Row>
+                <br />
+                <MNTableChanges
+                  data={props?.tabChanges?.map((change, index) => {
+                    return {
+                      key: index,
+                      name: change.name,
+                      amount: change.amount,
+                      balance: balances[index],
+                      username: change.profiles.username,
+                      createdAt: new Date(change.created_at).toLocaleString(),
+                    }
+                  }) as MNTableChangesData[]}
+                />
+              </Tabs.TabPane>
+              <Tabs.TabPane tab="Users" key="tabpane-users">
+                <Row>
+                  <Col span={12}>
+                    <Title>Users</Title>
+
+                  </Col>
+                  <Col span={12} style={{ textAlign: 'right' }}>
+                    <Button
+                      type="primary"
+                      onClick={() => { setAddUserModalVisible(true) }}
+                    >
+                      <PlusOutlined />{' '}Add user
+                    </Button>
+                  </Col>
+                </Row>
+                <Row>
+                  <Col span={12}>
+                    {props?.tab?.owner_profile?.username ?? 'null'} (owner)
+                    {props?.tabUsers?.map((user, index) => {
+                      const username = user?.profiles?.username
+                      return <p key={`${username}-${index}`}>{username}</p>
+                    })}
+                  </Col>
+                </Row>
+              </Tabs.TabPane>
+            </Tabs>
           </Card>
           <br />
-          <Card>
-            <Button
-              type="primary"
-              danger
-              onClick={() => supabase.auth.signOut()}
-            >
-              <LogoutOutlined />{' '}Sign out
-            </Button>
-          </Card>
+          <MNSignOut />
         </Content>
       </Layout>
     </>
