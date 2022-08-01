@@ -6,7 +6,7 @@ import {
   withPageAuth,
 } from '@supabase/auth-helpers-nextjs'
 import { Button, Card, Col, Layout, Row, Space, Typography } from 'antd'
-import { GetServerSidePropsContext, NextApiRequest } from 'next'
+import { GetServerSidePropsContext, NextApiRequest, NextApiResponse } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -16,11 +16,13 @@ type MNDashboardProps = {
 } | null
 
 const getUsername = async (
-  context: GetServerSidePropsContext | { req: NextApiRequest; },
+  context: GetServerSidePropsContext | { req: NextApiRequest; res: NextApiResponse; },
 ) => {
+  const { user } = await getUser(context)
   const { data } = await supabaseServerClient(context)
     .from('profiles')
     .select('username')
+    .eq('id', user?.id)
     .single()
 
   return data?.username

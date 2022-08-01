@@ -31,6 +31,7 @@ export const getServerSideProps = withPageAuth({
     const { data } = await supabaseServerClient(context)
       .from('profiles')
       .select('username')
+      .eq('id', user?.id)
       .single()
 
     return {
