@@ -46,7 +46,7 @@ const getUserTabs = async (context: any) => {
     .select('tab_id,user_id,tabs(name)')
     .eq('user_id', user?.id)
 
-    return data
+  return data
 }
 
 export const getServerSideProps = withPageAuth({
@@ -113,14 +113,14 @@ export default function Dashboard (props: MNDashboardProps) {
               }
               {
                 props?.userTabs
-                ? props?.userTabs?.map((tab, index) => {
-                  return (
+                  ? props?.userTabs?.map((tab, index) => {
+                    return (
                   <li key={`${index}-${tab.tab_id}-${tab.tabs.name}`}>
                     <Link href={`/tab/${tab.tab_id}`}>{tab.tabs.name}</Link>
                   </li>
-                  )
-                })
-                : <></>
+                    )
+                  })
+                  : <></>
               }
             </ol>
             </Row>
