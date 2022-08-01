@@ -13,6 +13,7 @@ import Link from 'next/link'
 type MNDashboardProps = {
   username?: string;
   tabs?: any[];
+  userTabs?: any[];
 } | null
 
 const getUsername = async (
@@ -38,6 +39,16 @@ const getTabs = async (context: any) => {
   return data
 }
 
+const getUserTabs = async (context: any) => {
+  const { user } = await getUser(context)
+  const { data } = await supabaseServerClient(context)
+    .from('tab_users')
+    .select('tab_id,user_id,tabs(name)')
+    .eq('user_id', user?.id)
+
+    return data
+}
+
 export const getServerSideProps = withPageAuth({
   redirectTo: '/',
   async getServerSideProps (context) {
@@ -46,11 +57,13 @@ export const getServerSideProps = withPageAuth({
     if (!username) return { redirect: { destination: '/profile' }, props: { } }
 
     const tabs = await getTabs(context)
+    const userTabs = await getUserTabs(context)
 
     return {
       props: {
         username: username || '',
         tabs: tabs || '',
+        userTabs: userTabs || '',
       },
     }
   },
@@ -93,6 +106,17 @@ export default function Dashboard (props: MNDashboardProps) {
                   return (
                   <li key={`${index}-${tab.id}-${tab.name}`}>
                     <Link href={`/tab/${tab.id}`}>{tab.name}</Link>
+                  </li>
+                  )
+                })
+                : <></>
+              }
+              {
+                props?.userTabs
+                ? props?.userTabs?.map((tab, index) => {
+                  return (
+                  <li key={`${index}-${tab.tab_id}-${tab.tabs.name}`}>
+                    <Link href={`/tab/${tab.tab_id}`}>{tab.tabs.name}</Link>
                   </li>
                   )
                 })
