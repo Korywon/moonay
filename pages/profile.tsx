@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import {
   getUser,
   supabaseClient,
@@ -25,8 +26,6 @@ import {
   SaveOutlined,
   UserOutlined,
 } from '@ant-design/icons'
-import FormItem from 'antd/lib/form/FormItem'
-import { useRouter } from 'next/router'
 
 type ProfileProps = {
   noProfile: boolean;
@@ -136,18 +135,18 @@ export default function Profile (props: ProfileProps) {
             labelCol={{ span: 4 }}
             onValuesChange={() => setChangesMade(true)}
           >
-            <FormItem label="ID" name="id">
+            <Form.Item label="ID" name="id">
               <Input disabled prefix={<NumberOutlined />}/>
-            </FormItem>
-            <FormItem label="Email" name="email">
+            </Form.Item>
+            <Form.Item label="Email" name="email">
               <Input disabled prefix={<MailOutlined />}/>
-            </FormItem>
-            <FormItem label="Username" name="username">
+            </Form.Item>
+            <Form.Item label="Username" name="username">
               <Input prefix={<UserOutlined />}/>
-            </FormItem>
-            <FormItem label="Password" name="password">
+            </Form.Item>
+            <Form.Item label="Password" name="password">
               <Input.Password prefix={<LockOutlined />} />
-            </FormItem>
+            </Form.Item>
             <Space align="end">
               <Button
                 type="primary"
