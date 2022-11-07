@@ -5,8 +5,6 @@ import MNSignIn from '../components/MNSignIn'
 import { useRouter } from 'next/router'
 import { useUser } from '@supabase/auth-helpers-react'
 
-const { Content } = Layout
-
 const Home: NextPage = () => {
   const router = useRouter()
   const { user, error } = useUser()
