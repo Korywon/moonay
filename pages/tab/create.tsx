@@ -6,8 +6,8 @@ import { IdcardOutlined, LoadingOutlined, PlusOutlined } from '@ant-design/icons
 import { supabaseClient } from '@supabase/auth-helpers-nextjs'
 import { useUser } from '@supabase/auth-helpers-react'
 import { PostgrestError } from '@supabase/supabase-js'
-import { Form, Breadcrumb, Button, Card, Input, Layout, message } from 'antd'
-
+import { Breadcrumb, Button, Card, Input, Layout, message } from 'antd'
+import Form from 'antd/lib/form'
 const { Content } = Layout
 
 export default function Create () {

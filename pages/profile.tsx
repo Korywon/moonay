@@ -12,12 +12,12 @@ import {
   Breadcrumb,
   Button,
   Card,
-  Form,
   Input,
   Layout,
   message,
   Space,
 } from 'antd'
+import Form from 'antd/lib/form'
 import {
   LockOutlined,
   LogoutOutlined,
