@@ -1,4 +1,4 @@
-import { Layout, message, Space, Spin } from 'antd'
+import { message, Space, Spin } from 'antd'
 import type { NextPage } from 'next'
 import { useEffect } from 'react'
 import MNSignIn from '../components/MNSignIn'
