@@ -1,4 +1,4 @@
-import { Layout, message } from 'antd'
+import { Layout, message, Space, Spin } from 'antd'
 import type { NextPage } from 'next'
 import { useEffect } from 'react'
 import MNSignIn from '../components/MNSignIn'
@@ -23,13 +23,23 @@ const Home: NextPage = () => {
   }, [router, user, error])
 
   return (
-    <>
-      <Layout>
-        <Content style={{ padding: '32px' }}>
-          { !user ? <MNSignIn /> : <p>Welcome back! Signing in...</p> }
-        </Content>
-      </Layout>
-    </>
+    <div
+      style={{
+        height: '100%',
+        width: '100%',
+        display: 'grid',
+        alignItems: 'center',
+        justifyItems: 'center',
+      }}
+    >
+      { !user
+        ? <MNSignIn />
+        : <Space direction="vertical" style={{ textAlign: 'center' }}>
+          <p>Welcome back! Signing in...</p>
+          <Spin size="large" />
+        </Space>
+      }
+    </div>
   )
 }
 
