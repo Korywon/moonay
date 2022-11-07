@@ -7,7 +7,16 @@ import {
   withPageAuth,
 } from '@supabase/auth-helpers-nextjs'
 import { useUser } from '@supabase/auth-helpers-react'
-import { Breadcrumb, Button, Card, Form, Input, Layout, message } from 'antd'
+import {
+  Breadcrumb,
+  Button,
+  Card,
+  Form,
+  Input,
+  Layout,
+  message,
+  Space,
+} from 'antd'
 import {
   LockOutlined,
   LogoutOutlined,
@@ -16,6 +25,7 @@ import {
   SaveOutlined,
   UserOutlined,
 } from '@ant-design/icons'
+import FormItem from 'antd/lib/form/FormItem'
 import { useRouter } from 'next/router'
 
 type ProfileProps = {
@@ -126,19 +136,19 @@ export default function Profile (props: ProfileProps) {
             labelCol={{ span: 4 }}
             onValuesChange={() => setChangesMade(true)}
           >
-            <Form.Item label="ID" name="id">
+            <FormItem label="ID" name="id">
               <Input disabled prefix={<NumberOutlined />}/>
-            </Form.Item>
-            <Form.Item label="Email" name="email">
+            </FormItem>
+            <FormItem label="Email" name="email">
               <Input disabled prefix={<MailOutlined />}/>
-            </Form.Item>
-            <Form.Item label="Username" name="username">
+            </FormItem>
+            <FormItem label="Username" name="username">
               <Input prefix={<UserOutlined />}/>
-            </Form.Item>
-            <Form.Item label="Password" name="password">
+            </FormItem>
+            <FormItem label="Password" name="password">
               <Input.Password prefix={<LockOutlined />} />
-            </Form.Item>
-            <Form.Item style={{ textAlign: 'right' }}>
+            </FormItem>
+            <Space align="end">
               <Button
                 type="primary"
                 danger
@@ -146,7 +156,6 @@ export default function Profile (props: ProfileProps) {
               >
                 <LogoutOutlined />Sign out
               </Button>
-              {' '}
               <Button
                 disabled={!changesMade}
                 type="primary"
@@ -154,7 +163,7 @@ export default function Profile (props: ProfileProps) {
               >
                 <SaveOutlined />{ updating ? 'Updating...' : 'Update' }
               </Button>
-            </Form.Item>
+            </Space>
           </Form>
         </Card>
       </Layout.Content>
