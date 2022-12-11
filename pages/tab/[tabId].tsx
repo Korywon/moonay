@@ -125,7 +125,7 @@ export default function Tab (
       const amounts = props.tabChanges.map(obj => obj.amount).reverse()
       const balances: number[] = []
       amounts.forEach((amt, i) => {
-        if (i === 0) balances.push(Number(amt.toFixed))
+        if (i === 0) balances.push(Number(amt.toFixed(2)))
         else balances.push(Number((amt + balances[i - 1]).toFixed(2)))
       })
 
