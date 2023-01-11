@@ -248,7 +248,7 @@ export default function Tab (
                   <Col span={12}>
                     ${props?.tabChanges?.reduce((accumulator, change) => {
                     return accumulator + change.amount
-                  }, 0)}
+                  }, 0).toFixed(2)}
                   </Col>
                   <Col span={12} style={{ textAlign: 'right' }}>
                     <Button
