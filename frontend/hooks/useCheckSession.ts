@@ -1,7 +1,7 @@
-import { Session } from "@supabase/supabase-js";
-import { NextRouter } from "next/router";
-import { Dispatch, SetStateAction, useCallback } from "react";
-import { supabase } from "../utils/supabaseClient";
+import { Session } from '@supabase/supabase-js'
+import { NextRouter } from 'next/router'
+import { Dispatch, SetStateAction, useCallback } from 'react'
+import { supabase } from '../utils/supabaseClient'
 
 export default function useCheckSession (
   session: Session | null,
