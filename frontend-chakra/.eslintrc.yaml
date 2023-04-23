@@ -1,0 +1,17 @@
+---
+env:
+  browser: true
+  es2021: true
+extends:
+  - next/core-web-vitals
+  - plugin:react/recommended
+  - standard-with-typescript
+ignorePatterns:
+  - 'next-env.d.ts'
+overrides: []
+parserOptions:
+  ecmaVersion: latest
+  project: ['tsconfig.json']
+  sourceType: module
+plugins: []
+rules: {}
