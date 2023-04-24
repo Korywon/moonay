@@ -1,3 +1,4 @@
+import MoonayContainer from '@/components/moonay-container'
 import MoonayLogo from '@/components/moonay-logo'
 import {
   Button,
@@ -31,48 +32,45 @@ const SignIn = (): JSX.Element => {
   }
 
   return (
-    <div className="flex h-screen">
-      <div className="m-auto flex flex-col">
-        <MoonayLogo />
-        <br />
-        <Formik
-          initialValues={{}}
-          onSubmit={signInFormSubmit}
-        >
-          <Form className="flex flex-col gap-4">
-            <FormControl>
-              <InputGroup>
-                <InputLeftElement>
-                  <FontAwesomeIcon icon={faEnvelope} />
-                </InputLeftElement>
-                <Input name="email" placeholder="Email" type="email" />
-              </InputGroup>
-            </FormControl>
-            <FormControl>
-              <InputGroup>
-                <InputLeftElement>
-                  <FontAwesomeIcon icon={faAsterisk} />
-                </InputLeftElement>
-                <Input name="password" placeholder="Password" type="password" />
-              </InputGroup>
-            </FormControl>
-            <div className="flex gap-4" >
-              <Button as={Link} colorScheme="green" href="/dashboard">
-                <FontAwesomeIcon icon={faDoorOpen} />
-                &nbsp;
-                Sign in
-              </Button>
-              <Button>
-                <FontAwesomeIcon icon={faUserPlus} />
-                &nbsp;
-                Sign up
-              </Button>
-            </div>
-            <Link href="/reset-password">Reset password</Link>
-          </Form>
-        </Formik>
-      </div>
-    </div>
+    <MoonayContainer>
+      <MoonayLogo />
+      <Formik
+        initialValues={{}}
+        onSubmit={signInFormSubmit}
+      >
+        <Form className="flex flex-col gap-4">
+          <FormControl>
+            <InputGroup>
+              <InputLeftElement>
+                <FontAwesomeIcon icon={faEnvelope} />
+              </InputLeftElement>
+              <Input name="email" placeholder="Email" type="email" />
+            </InputGroup>
+          </FormControl>
+          <FormControl>
+            <InputGroup>
+              <InputLeftElement>
+                <FontAwesomeIcon icon={faAsterisk} />
+              </InputLeftElement>
+              <Input name="password" placeholder="Password" type="password" />
+            </InputGroup>
+          </FormControl>
+          <div className="flex gap-4" >
+            <Button as={Link} colorScheme="green" href="/dashboard">
+              <FontAwesomeIcon icon={faDoorOpen} />
+              &nbsp;
+              Sign in
+            </Button>
+            <Button>
+              <FontAwesomeIcon icon={faUserPlus} />
+              &nbsp;
+              Sign up
+            </Button>
+          </div>
+          <Link href="/reset-password">Reset password</Link>
+        </Form>
+      </Formik>
+    </MoonayContainer>
   )
 }
 
