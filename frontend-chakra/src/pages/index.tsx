@@ -9,7 +9,6 @@ import React from 'react'
 export default function Home (): JSX.Element {
   return (
     <MoonayContainer>
-      <MoonayLogo />
       <Text>
         Keep track of your <span>money</span> with a cute cow tool.
       </Text>

@@ -1,5 +1,5 @@
 import MoonayContainer from '@/components/moonay-container'
-import MoonayLogo from '@/components/moonay-logo'
+import MoonayCreateNewTabModal from '@/components/moonay-create-new-tab-modal'
 import {
   Button,
   Card,
@@ -8,17 +8,28 @@ import {
   Grid,
   GridItem,
   Heading,
-  Text
+  Stat,
+  StatHelpText,
+  StatLabel,
+  StatNumber,
+  useDisclosure
 } from '@chakra-ui/react'
-import { faDoorOpen, faUser } from '@fortawesome/free-solid-svg-icons'
+import { faDoorOpen, faPlus, faUser } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import Link from 'next/link'
 import React from 'react'
 
 const Dashboard = (): JSX.Element => {
+  const { isOpen, onClose, onOpen } = useDisclosure()
+
   return (
     <MoonayContainer>
-      <MoonayLogo />
+      <MoonayCreateNewTabModal isOpen={isOpen} onClose={onClose} />
+      <div className="grid">
+        <Button onClick={onOpen}>
+          <FontAwesomeIcon icon={faPlus} />&nbsp;Create new tab
+        </Button>
+      </div>
       <Grid gap={4} templateColumns="repeat(2, 1fr)">
         <GridItem>
           <Card>
@@ -26,10 +37,11 @@ const Dashboard = (): JSX.Element => {
               <Heading size="md">Funny league fund</Heading>
             </CardHeader>
             <CardBody>
-              <Heading size="xs">Balance</Heading>
-              <Text pt="2" fontSize="sm">
-                $102.03
-              </Text>
+              <Stat>
+                <StatLabel>Balance</StatLabel>
+                <StatNumber>$420.69</StatNumber>
+                <StatHelpText>2069-04-20</StatHelpText>
+              </Stat>
             </CardBody>
           </Card>
         </GridItem>
@@ -39,10 +51,11 @@ const Dashboard = (): JSX.Element => {
               <Heading size="md">Funny league fund</Heading>
             </CardHeader>
             <CardBody>
-              <Heading size="xs">Balance</Heading>
-              <Text pt="2" fontSize="sm">
-                $102.03
-              </Text>
+              <Stat>
+                <StatLabel>Balance</StatLabel>
+                <StatNumber>$420.69</StatNumber>
+                <StatHelpText>2069-04-20</StatHelpText>
+              </Stat>
             </CardBody>
           </Card>
         </GridItem>
@@ -52,10 +65,11 @@ const Dashboard = (): JSX.Element => {
               <Heading size="md">Funny league fund</Heading>
             </CardHeader>
             <CardBody>
-              <Heading size="xs">Balance</Heading>
-              <Text pt="2" fontSize="sm">
-                $102.03
-              </Text>
+              <Stat>
+                <StatLabel>Balance</StatLabel>
+                <StatNumber>$420.69</StatNumber>
+                <StatHelpText>2069-04-20</StatHelpText>
+              </Stat>
             </CardBody>
           </Card>
         </GridItem>

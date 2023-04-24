@@ -1,11 +1,11 @@
 import MoonayContainer from '@/components/moonay-container'
-import MoonayLogo from '@/components/moonay-logo'
 import {
   Button,
   FormControl,
   Input,
   InputGroup,
-  InputLeftElement
+  InputLeftElement,
+  Text
 } from '@chakra-ui/react'
 import {
   faAsterisk,
@@ -33,7 +33,7 @@ const SignIn = (): JSX.Element => {
 
   return (
     <MoonayContainer>
-      <MoonayLogo />
+      <Text>Sign in to your Moonay account.</Text>
       <Formik
         initialValues={{}}
         onSubmit={signInFormSubmit}
@@ -61,7 +61,7 @@ const SignIn = (): JSX.Element => {
               &nbsp;
               Sign in
             </Button>
-            <Button>
+            <Button as={Link} href="/sign-up">
               <FontAwesomeIcon icon={faUserPlus} />
               &nbsp;
               Sign up
