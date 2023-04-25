@@ -3,6 +3,8 @@ import {
   CardBody,
   CardHeader,
   Heading,
+  LinkBox,
+  LinkOverlay,
   Stat,
   StatHelpText,
   StatNumber
@@ -17,17 +19,19 @@ interface MoonayTabCardProps {
 
 const MoonayTabCard = ({ balance, date, name }: MoonayTabCardProps): JSX.Element => {
   return (
-    <Card>
-      <CardHeader>
-        <Heading size="md">{name}</Heading>
-      </CardHeader>
-      <CardBody>
-        <Stat>
-          <StatNumber>${balance}</StatNumber>
-          <StatHelpText>Last change: {date}</StatHelpText>
-        </Stat>
-      </CardBody>
-    </Card>
+    <LinkBox as={Card}>
+      <LinkOverlay href="#">
+        <CardHeader>
+          <Heading size="md">{name}</Heading>
+        </CardHeader>
+        <CardBody>
+          <Stat>
+            <StatNumber>${balance}</StatNumber>
+            <StatHelpText>Last change: {date}</StatHelpText>
+          </Stat>
+        </CardBody>
+      </LinkOverlay>
+    </LinkBox>
   )
 }
 

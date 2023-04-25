@@ -28,7 +28,6 @@ interface MoonayCreateNewTabFormValues {
   name?: string
 }
 
-
 const MoonayCreateNewTabModal = ({
   isOpen,
   onClose

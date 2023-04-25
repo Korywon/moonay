@@ -1,6 +1,7 @@
 import MoonayContainer from '@/components/moonay-container'
 import MoonayCreateNewTabModal from '@/components/moonay-create-new-tab-modal'
 import MoonayProfileModal from '@/components/moonay-profile-modal'
+import MoonaySignOutButton from '@/components/moonay-sign-out-button'
 import MoonayTabCard from '@/components/moonay-tab-card'
 import {
   Button,
@@ -54,27 +55,6 @@ const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
     onClose: profileModalOnClose,
     onOpen: profileModalOnOpen
   } = useDisclosure()
-  const supabase = useSupabaseClient()
-  const signOut = (): void => {
-    supabase.auth.signOut().then(async () => {
-      toast({
-        title: 'Goodbye',
-        description: 'See you later, space cowboy.',
-        status: 'success',
-        isClosable: true
-      })
-      await router.push('/sign-in')
-    }).catch((error) => {
-      console.error(error.name, error.message)
-      toast({
-        title: 'Uh oh',
-        description: 'Unable to sign out of your account',
-        status: 'error',
-        isClosable: true
-      })
-    })
-  }
-  const toast = useToast()
 
   return (
     <MoonayContainer>
@@ -97,9 +77,7 @@ const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
         </GridItem>
       </Grid>
       <div className="grid grid-cols-2 gap-4">
-        <Button colorScheme="red" onClick={signOut}>
-          <FontAwesomeIcon icon={faDoorOpen} />&nbsp;Sign out
-        </Button>
+        <MoonaySignOutButton />
         <Button onClick={profileModalOnOpen}>
           <FontAwesomeIcon icon={faUser} />&nbsp;Profile
         </Button>
