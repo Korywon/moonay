@@ -20,6 +20,10 @@ import Link from 'next/link'
 import router from 'next/router'
 import React from 'react'
 
+interface DashboardPageProps {
+  session?: Session
+}
+
 export const getServerSideProps: GetServerSideProps = async (
   context
 ) => {
@@ -40,10 +44,6 @@ export const getServerSideProps: GetServerSideProps = async (
   return {
     props: { session }
   }
-}
-
-interface DashboardPageProps {
-  session?: Session
 }
 
 const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
