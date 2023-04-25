@@ -1,5 +1,6 @@
 import MoonayContainer from '@/components/moonay-container'
 import MoonayCreateNewTabModal from '@/components/moonay-create-new-tab-modal'
+import MoonayTabCard from '@/components/moonay-tab-card'
 import {
   Button,
   Card,
@@ -32,46 +33,13 @@ const Dashboard = (): JSX.Element => {
       </div>
       <Grid gap={4} templateColumns="repeat(2, 1fr)">
         <GridItem>
-          <Card>
-            <CardHeader>
-              <Heading size="md">Funny league fund</Heading>
-            </CardHeader>
-            <CardBody>
-              <Stat>
-                <StatLabel>Balance</StatLabel>
-                <StatNumber>$420.69</StatNumber>
-                <StatHelpText>2069-04-20</StatHelpText>
-              </Stat>
-            </CardBody>
-          </Card>
+          <MoonayTabCard balance={420.69} date="2069-04-20" name={'funny league fund'} />
         </GridItem>
         <GridItem>
-          <Card>
-            <CardHeader>
-              <Heading size="md">Funny league fund</Heading>
-            </CardHeader>
-            <CardBody>
-              <Stat>
-                <StatLabel>Balance</StatLabel>
-                <StatNumber>$420.69</StatNumber>
-                <StatHelpText>2069-04-20</StatHelpText>
-              </Stat>
-            </CardBody>
-          </Card>
+          <MoonayTabCard balance={320.22} date="2069-04-20" name={'dead goblin stuff'}/>
         </GridItem>
         <GridItem>
-          <Card>
-            <CardHeader>
-              <Heading size="md">Funny league fund</Heading>
-            </CardHeader>
-            <CardBody>
-              <Stat>
-                <StatLabel>Balance</StatLabel>
-                <StatNumber>$420.69</StatNumber>
-                <StatHelpText>2069-04-20</StatHelpText>
-              </Stat>
-            </CardBody>
-          </Card>
+          <MoonayTabCard balance={514.23} date="2142-01-01" name={'chipmunk fund'} />
         </GridItem>
       </Grid>
       <div className="grid grid-cols-2 gap-4">
