@@ -1,7 +1,12 @@
 import MoonayContainer from '@/components/moonay-container'
+import MoonayPasswordField from '@/components/moonay-password-field'
 import {
   Button,
+  Card,
+  CardBody,
+  CardHeader,
   FormControl,
+  Heading,
   Input,
   InputGroup,
   InputLeftElement,
@@ -33,41 +38,32 @@ const SignUpPage = (): JSX.Element => {
 
   return (
     <MoonayContainer>
-      <Text>Create your Moonay account.</Text>
       <Formik
         initialValues={{}}
         onSubmit={signInFormSubmit}
       >
-        <Form className="flex flex-col gap-4">
-          <FormControl>
-            <InputGroup>
-              <InputLeftElement>
-                <FontAwesomeIcon icon={faEnvelope} />
-              </InputLeftElement>
-              <Input name="email" placeholder="Email" type="email" />
-            </InputGroup>
-          </FormControl>
-          <FormControl>
-            <InputGroup>
-              <InputLeftElement>
-                <FontAwesomeIcon icon={faAsterisk} />
-              </InputLeftElement>
-              <Input name="password" placeholder="Password" type="password" />
-            </InputGroup>
-          </FormControl>
-          <FormControl>
-            <InputGroup>
-              <InputLeftElement>
-                <FontAwesomeIcon icon={faAsterisk} />
-              </InputLeftElement>
-              <Input
-                name="confirm"
-                placeholder="Confirm password"
-                type="password"
-              />
-            </InputGroup>
-          </FormControl>
-          <div className="flex gap-4" >
+        <div className="flex flex-col gap-4">
+          <Card>
+            <CardHeader>
+              <Heading size="md">Sign up</Heading>
+              <Text>Sign up for a Moonay account.</Text>
+            </CardHeader>
+            <CardBody>
+              <Form className="flex flex-col gap-4">
+                <FormControl>
+                  <InputGroup>
+                    <InputLeftElement>
+                      <FontAwesomeIcon icon={faEnvelope} />
+                    </InputLeftElement>
+                    <Input name="email" placeholder="Email" type="email" />
+                  </InputGroup>
+                </FormControl>
+                <MoonayPasswordField name="password" placeholder="Password" />
+                <MoonayPasswordField name="confirm" placeholder="Confirm password" />
+              </Form>
+            </CardBody>
+          </Card>
+          <div className="flex gap-4 justify-end" >
             <Button as={Link} colorScheme="green" href="/dashboard">
               <FontAwesomeIcon icon={faUserPlus} />
               &nbsp;
@@ -79,7 +75,7 @@ const SignUpPage = (): JSX.Element => {
               Sign in
             </Button>
           </div>
-        </Form>
+        </div>
       </Formik>
     </MoonayContainer>
   )

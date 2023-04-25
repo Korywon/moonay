@@ -12,7 +12,7 @@ import {
   ModalHeader,
   ModalOverlay
 } from '@chakra-ui/react'
-import { faIdCardClip, faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faIdCardClip, faPlus, faX, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Form, Formik } from 'formik'
 import React from 'react'
@@ -47,8 +47,11 @@ const MoonayCreateNewTabModal = ({
           </Formik>
         </ModalBody>
         <ModalFooter>
-          <Button colorScheme="green">
+          <Button colorScheme="green" mr={4}>
             <FontAwesomeIcon icon={faPlus} />&nbsp;Create
+          </Button>
+          <Button onClick={onClose}>
+            <FontAwesomeIcon icon={faXmark} />&nbsp;Close
           </Button>
         </ModalFooter>
       </ModalContent>
