@@ -3,25 +3,69 @@ import MoonayCreateNewTabModal from '@/components/moonay-create-new-tab-modal'
 import MoonayTabCard from '@/components/moonay-tab-card'
 import {
   Button,
-  Card,
-  CardBody,
-  CardHeader,
   Grid,
   GridItem,
-  Heading,
-  Stat,
-  StatHelpText,
-  StatLabel,
-  StatNumber,
-  useDisclosure
+  useDisclosure,
+  useToast
 } from '@chakra-ui/react'
 import { faDoorOpen, faPlus, faUser } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { type Session, createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
+import { useSupabaseClient } from '@supabase/auth-helpers-react'
+import { type GetServerSideProps } from 'next'
 import Link from 'next/link'
+import router from 'next/router'
 import React from 'react'
 
-const Dashboard = (): JSX.Element => {
+export const getServerSideProps: GetServerSideProps = async (
+  context
+) => {
+  const supabase = createServerSupabaseClient(context)
+  const {
+    data: { session }
+  } = await supabase.auth.getSession()
+
+  if (session == null) {
+    return {
+      redirect: {
+        destination: '/sign-in',
+        permanent: false
+      }
+    }
+  }
+
+  return {
+    props: { session }
+  }
+}
+
+interface DashboardPageProps {
+  session?: Session
+}
+
+const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
   const { isOpen, onClose, onOpen } = useDisclosure()
+  const supabase = useSupabaseClient()
+  const signOut = (): void => {
+    supabase.auth.signOut().then(async () => {
+      toast({
+        title: 'Goodbye!',
+        description: 'See you later, space cowboy.',
+        status: 'success',
+        isClosable: true
+      })
+      await router.push('/sign-in')
+    }).catch((error) => {
+      console.error(error.name, error.message)
+      toast({
+        title: 'Oh no!',
+        description: 'Unable to sign out of your account',
+        status: 'error',
+        isClosable: true
+      })
+    })
+  }
+  const toast = useToast()
 
   return (
     <MoonayContainer>
@@ -43,7 +87,7 @@ const Dashboard = (): JSX.Element => {
         </GridItem>
       </Grid>
       <div className="grid grid-cols-2 gap-4">
-        <Button as={Link} colorScheme="red" href="/sign-in">
+        <Button colorScheme="red" onClick={signOut}>
           <FontAwesomeIcon icon={faDoorOpen} />&nbsp;Sign out
         </Button>
         <Button as={Link} href="/profile">

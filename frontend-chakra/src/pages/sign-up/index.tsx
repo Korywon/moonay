@@ -10,7 +10,8 @@ import {
   Input,
   InputGroup,
   InputLeftElement,
-  Text
+  Text,
+  useToast
 } from '@chakra-ui/react'
 import {
   faDoorOpen,
@@ -18,52 +19,85 @@ import {
   faUserPlus
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useSupabaseClient } from '@supabase/auth-helpers-react'
 import {
+  Field,
   Form,
   Formik,
-  type FormikHelpers,
-  type FormikValues
+  type FormikHelpers
 } from 'formik'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import React from 'react'
 
+interface SignUpValues {
+  email: string
+  password: string
+}
+
 const SignUpPage = (): JSX.Element => {
-  const signInFormSubmit = (
-    values: FormikValues,
-    _: FormikHelpers<FormikValues>
-  ): void => {
-    console.log(values)
+  const initialValues: SignUpValues = { email: '', password: '' }
+  const router = useRouter()
+  const supabase = useSupabaseClient()
+  const signInFormSubmit = async (
+    values: SignUpValues,
+    _helpers: FormikHelpers<SignUpValues>
+  ): Promise<void> => {
+    const { error } = await supabase.auth.signUp({
+      email: values.email,
+      password: values.password
+    })
+
+    if (error == null) {
+      toast({
+        title: 'Nice!',
+        description: 'New account created! Bringing you to the dashboard.',
+        status: 'success',
+        isClosable: true
+      })
+      await router.push('/dashboard')
+    } else {
+      console.error(error.name, error.message)
+      toast({
+        title: 'Oh no!',
+        description: 'Unable to create a new account.',
+        status: 'error',
+        isClosable: true
+      })
+    }
   }
+  const toast = useToast()
 
   return (
     <MoonayContainer>
       <Formik
-        initialValues={{}}
+        initialValues={initialValues}
         onSubmit={signInFormSubmit}
       >
-        <div className="flex flex-col gap-4">
+        <Form className="flex flex-col gap-4">
           <Card>
             <CardHeader>
               <Heading size="md">Sign up</Heading>
               <Text>Sign up for a Moonay account.</Text>
             </CardHeader>
-            <CardBody>
-              <Form className="flex flex-col gap-4">
-                <FormControl>
-                  <InputGroup>
-                    <InputLeftElement>
-                      <FontAwesomeIcon icon={faEnvelope} />
-                    </InputLeftElement>
-                    <Input name="email" placeholder="Email" type="email" />
-                  </InputGroup>
-                </FormControl>
-                <MoonayPasswordField name="password" placeholder="Password" />
-                <MoonayPasswordField name="confirm" placeholder="Confirm password" />
-              </Form>
+            <CardBody className="flex flex-col gap-4">
+              <FormControl>
+                <InputGroup>
+                  <InputLeftElement>
+                    <FontAwesomeIcon icon={faEnvelope} />
+                  </InputLeftElement>
+                  <Input as={Field} name="email" placeholder="Email" type="email" />
+                </InputGroup>
+              </FormControl>
+              <MoonayPasswordField name="password" placeholder="Password" />
+              <MoonayPasswordField
+                name="confirm"
+                placeholder="Confirm password"
+              />
             </CardBody>
           </Card>
           <div className="flex gap-4 justify-end" >
-            <Button as={Link} colorScheme="green" href="/dashboard">
+            <Button colorScheme="green" type="submit">
               <FontAwesomeIcon icon={faUserPlus} />
               &nbsp;
               Sign up
@@ -74,7 +108,7 @@ const SignUpPage = (): JSX.Element => {
               Sign in
             </Button>
           </div>
-        </div>
+        </Form>
       </Formik>
     </MoonayContainer>
   )
