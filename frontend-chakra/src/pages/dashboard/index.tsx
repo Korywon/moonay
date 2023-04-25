@@ -1,5 +1,6 @@
 import MoonayContainer from '@/components/moonay-container'
 import MoonayCreateNewTabModal from '@/components/moonay-create-new-tab-modal'
+import MoonayProfileModal from '@/components/moonay-profile-modal'
 import MoonayTabCard from '@/components/moonay-tab-card'
 import {
   Button,
@@ -48,6 +49,11 @@ export const getServerSideProps: GetServerSideProps = async (
 
 const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
   const { isOpen, onClose, onOpen } = useDisclosure()
+  const {
+    isOpen: profileModalIsOpen,
+    onClose: profileModalOnClose,
+    onOpen: profileModalOnOpen
+  } = useDisclosure()
   const supabase = useSupabaseClient()
   const signOut = (): void => {
     supabase.auth.signOut().then(async () => {
@@ -73,6 +79,7 @@ const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
   return (
     <MoonayContainer>
       <MoonayCreateNewTabModal isOpen={isOpen} onClose={onClose} />
+      <MoonayProfileModal isOpen={profileModalIsOpen} onClose={profileModalOnClose} />
       <div className="grid">
         <Button onClick={onOpen}>
           <FontAwesomeIcon icon={faPlus} />&nbsp;Create new tab
@@ -93,7 +100,7 @@ const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
         <Button colorScheme="red" onClick={signOut}>
           <FontAwesomeIcon icon={faDoorOpen} />&nbsp;Sign out
         </Button>
-        <Button as={Link} href="/profile">
+        <Button onClick={profileModalOnOpen}>
           <FontAwesomeIcon icon={faUser} />&nbsp;Profile
         </Button>
       </div>
