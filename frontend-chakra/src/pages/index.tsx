@@ -9,7 +9,7 @@ import Link from 'next/link'
 import React from 'react'
 
 interface HomePageProps {
-  session: Session
+  session: Session | null
 }
 
 export const getServerSideProps: GetServerSideProps<HomePageProps> = async (
@@ -24,7 +24,7 @@ export const getServerSideProps: GetServerSideProps<HomePageProps> = async (
   }
 }
 
-export default function Home ({ session }: HomePageProps): JSX.Element {
+export default function HomePage ({ session }: HomePageProps): JSX.Element {
   return (
     <MoonayContainer>
       <Heading size="md">
