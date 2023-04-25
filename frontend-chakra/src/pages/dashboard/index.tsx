@@ -7,19 +7,15 @@ import {
   Button,
   Grid,
   GridItem,
-  useDisclosure,
-  useToast
+  useDisclosure
 } from '@chakra-ui/react'
-import { faDoorOpen, faPlus, faUser } from '@fortawesome/free-solid-svg-icons'
+import { faPlus, faUser } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   createServerSupabaseClient,
   type Session
 } from '@supabase/auth-helpers-nextjs'
-import { useSupabaseClient } from '@supabase/auth-helpers-react'
 import { type GetServerSideProps } from 'next'
-import Link from 'next/link'
-import router from 'next/router'
 import React from 'react'
 
 interface DashboardPageProps {
