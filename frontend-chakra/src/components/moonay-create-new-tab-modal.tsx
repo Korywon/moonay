@@ -12,7 +12,7 @@ import {
   ModalHeader,
   ModalOverlay
 } from '@chakra-ui/react'
-import { faIdCardClip, faPlus, faX, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faIdCardClip, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Form, Formik } from 'formik'
 import React from 'react'

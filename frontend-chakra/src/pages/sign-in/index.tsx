@@ -10,20 +10,15 @@ import {
   Input,
   InputGroup,
   InputLeftElement,
-  InputRightElement,
   Text
 } from '@chakra-ui/react'
 import {
-  faAsterisk,
   faDoorOpen,
   faEnvelope,
-  faEye,
-  faEyeSlash,
   faUserPlus
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
-import { useSupabaseClient } from '@supabase/auth-helpers-react'
 import {
   Field,
   Form,
