@@ -10,11 +10,13 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-  ModalOverlay
+  ModalOverlay,
+  Text,
+  useToast
 } from '@chakra-ui/react'
 import { faIdCardClip, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Form, Formik } from 'formik'
+import { Field, Form, Formik } from 'formik'
 import React from 'react'
 
 interface MoonayCreateNewTabModalProps {
@@ -22,39 +24,58 @@ interface MoonayCreateNewTabModalProps {
   onClose: () => void
 }
 
+interface MoonayCreateNewTabFormValues {
+  name?: string
+}
+
+
 const MoonayCreateNewTabModal = ({
   isOpen,
   onClose
 }: MoonayCreateNewTabModalProps): JSX.Element => {
+  const initialValues: MoonayCreateNewTabFormValues = {}
+  const toast = useToast()
+
+  const onSubmitNewTabForm = (values: MoonayCreateNewTabFormValues): void => {
+    console.log('hello')
+    toast({
+      title: 'New tab created',
+      description: `${values?.name as string} tab was created.`,
+      status: 'success',
+      isClosable: true
+    })
+  }
+
   return (
     <Modal isCentered isOpen={isOpen} onClose={onClose}>
-      <ModalOverlay />
-      <ModalContent>
-        <ModalHeader>Create new tab</ModalHeader>
-        <ModalCloseButton />
-        <ModalBody>
-          <Formik initialValues={{}} onSubmit={() => { ; }}>
-            <Form>
+      <Formik initialValues={initialValues} onSubmit={onSubmitNewTabForm}>
+        <Form>
+          <ModalOverlay />
+          <ModalContent>
+            <ModalHeader>Create new tab</ModalHeader>
+            <ModalCloseButton />
+            <ModalBody className="flex flex-col gap-4">
+              <Text>Create a new tab to track your changes.</Text>
               <FormControl>
                 <InputGroup>
                   <InputLeftElement>
                     <FontAwesomeIcon icon={faIdCardClip} />
                   </InputLeftElement>
-                  <Input name="name" placeholder="Tab name" />
+                  <Input as={Field} name="name" placeholder="Tab name" />
                 </InputGroup>
               </FormControl>
-            </Form>
-          </Formik>
-        </ModalBody>
-        <ModalFooter>
-          <Button colorScheme="green" mr={4}>
-            <FontAwesomeIcon icon={faPlus} />&nbsp;Create
-          </Button>
-          <Button onClick={onClose}>
-            <FontAwesomeIcon icon={faXmark} />&nbsp;Close
-          </Button>
-        </ModalFooter>
-      </ModalContent>
+            </ModalBody>
+            <ModalFooter>
+              <Button colorScheme="green" mr={4} type="submit">
+                <FontAwesomeIcon icon={faPlus} />&nbsp;Create
+              </Button>
+              <Button onClick={onClose}>
+                <FontAwesomeIcon icon={faXmark} />&nbsp;Close
+              </Button>
+            </ModalFooter>
+          </ModalContent>
+        </Form>
+      </Formik>
     </Modal>
   )
 }

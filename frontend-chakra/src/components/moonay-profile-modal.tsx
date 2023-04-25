@@ -44,7 +44,7 @@ const MoonayProfileModal = ({
       description: 'Changes made to your profile were saved.',
       status: 'success',
       isClosable: true,
-      title: 'Changes saved'
+      title: 'Profile changes saved'
     })
   }
 
