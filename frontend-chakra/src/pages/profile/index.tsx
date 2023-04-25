@@ -21,11 +21,35 @@ import {
   faUser
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import {
+  createServerSupabaseClient,
+  type Session
+} from '@supabase/auth-helpers-nextjs'
 import { Form, Formik } from 'formik'
+import { type GetServerSideProps } from 'next'
 import Link from 'next/link'
 import React from 'react'
 
-const ProfilePage = (): JSX.Element => {
+interface ProfilePageProps {
+  session?: Session
+}
+
+export const getServerSideProps: GetServerSideProps<ProfilePageProps> = async (
+  context
+) => {
+  const supabase = createServerSupabaseClient(context)
+  const { data: { session } } = await supabase.auth.getSession()
+  if (session != null) return { props: { } }
+  return {
+    props: { session },
+    redirect: {
+      destination: '/sign-in',
+      permanent: false
+    }
+  }
+}
+
+const ProfilePage = ({ session }: ProfilePageProps): JSX.Element => {
   const toast = useToast()
   const onSubmitProfileForm = (): void => {
     toast({

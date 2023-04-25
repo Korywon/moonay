@@ -10,7 +10,10 @@ import {
 } from '@chakra-ui/react'
 import { faDoorOpen, faPlus, faUser } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { type Session, createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
+import {
+  createServerSupabaseClient,
+  type Session
+} from '@supabase/auth-helpers-nextjs'
 import { useSupabaseClient } from '@supabase/auth-helpers-react'
 import { type GetServerSideProps } from 'next'
 import Link from 'next/link'
@@ -49,7 +52,7 @@ const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
   const signOut = (): void => {
     supabase.auth.signOut().then(async () => {
       toast({
-        title: 'Goodbye!',
+        title: 'Goodbye',
         description: 'See you later, space cowboy.',
         status: 'success',
         isClosable: true
@@ -58,7 +61,7 @@ const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
     }).catch((error) => {
       console.error(error.name, error.message)
       toast({
-        title: 'Oh no!',
+        title: 'Uh oh',
         description: 'Unable to sign out of your account',
         status: 'error',
         isClosable: true

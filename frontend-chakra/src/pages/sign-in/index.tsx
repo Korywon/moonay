@@ -25,8 +25,7 @@ import {
   Field,
   Form,
   Formik,
-  type FormikHelpers,
-  type FormikValues
+  type FormikHelpers
 } from 'formik'
 import { type GetServerSideProps } from 'next'
 import Link from 'next/link'
@@ -70,8 +69,8 @@ const SignInPage = ({ data }: SignInPageProps): JSX.Element => {
 
     if (error == null) {
       toast({
-        title: 'Nice!',
-        description: 'Welcome back! Bringing you to the dashboard.',
+        title: 'Welcome back',
+        description: 'Bringing you to the dashboard.',
         status: 'success',
         isClosable: true
       })
@@ -79,7 +78,7 @@ const SignInPage = ({ data }: SignInPageProps): JSX.Element => {
     } else {
       console.error(error.name, error.message)
       toast({
-        title: 'Oh no!',
+        title: 'Oh no',
         description: 'Unable to sign in with these credentials.',
         status: 'error',
         isClosable: true
