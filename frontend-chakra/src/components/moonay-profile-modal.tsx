@@ -19,8 +19,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Field, Form, Formik } from 'formik'
 import React, { useEffect, useState } from 'react'
 import MoonayPasswordField from './moonay-password-field'
-import { type GetServerSideProps } from 'next'
-import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
 import { useSupabaseClient } from '@supabase/auth-helpers-react'
 
 interface MoonayProfileFormValues {
@@ -46,26 +44,54 @@ const MoonayProfileModal = ({
     useState<MoonayProfileFormValues>(formValues)
   const supabase = useSupabaseClient()
   const toast = useToast()
-  const onSubmitProfileForm = (values: MoonayProfileFormValues): void => {
-    toast({
-      title: 'Profile changes saved ✏️',
-      description: 'Changes made to your profile were saved.',
-      status: 'success',
-      isClosable: true
+  const onSubmitProfileForm = async (
+    values: MoonayProfileFormValues
+  ): Promise<void> => {
+    const { data: { user } } = await supabase.auth.getUser()
+    const { error: userError } = await supabase.auth.updateUser({
+      email: values.email ?? undefined,
+      password: values.password === values.confirm ? values.password : undefined
     })
-    toast({
-      title: 'Implement this 🛠️',
-      status: 'warning'
-    })
+    const { error: profileError } =
+      await supabase.from('profiles').update({
+        username: values?.username
+      }).eq('id', user?.id)
+
+    if (userError != null || profileError != null) {
+      console.error(userError?.name, userError?.message)
+      console.error(profileError?.code, profileError?.message)
+      toast({
+        title: 'Uh oh 😭',
+        description: 'Unable to save changes to your profile.',
+        status: 'error',
+        isClosable: true
+      })
+    } else {
+      toast({
+        title: 'Profile changes saved ✏️',
+        description: 'Changes made to your profile were saved.',
+        status: 'success',
+        isClosable: true
+      })
+    }
   }
 
   useEffect(() => {
     async function getUser (): Promise<void> {
       const { data: { user } } = await supabase.auth.getUser()
-      setInitialValues({ email: user?.email, id: user?.id })
+      const result = await supabase
+        .from('profiles')
+        .select('username')
+        .eq('id', user?.id)
+        .single()
+      setInitialValues({
+        email: user?.email,
+        id: user?.id,
+        username: result?.data?.username
+      })
     }
     getUser().then(() => { ; }).catch(() => { ; })
-  }, [supabase.auth])
+  }, [supabase, supabase.auth])
 
   return (
     <Modal isCentered isOpen={isOpen} onClose={onClose}>
@@ -82,7 +108,7 @@ const MoonayProfileModal = ({
                   <InputLeftElement>
                     <FontAwesomeIcon icon={faIdBadge} />
                   </InputLeftElement>
-                  <Input as={Field} name="id" placeholder="ID" />
+                  <Input as={Field} isDisabled name="id" placeholder="ID" />
                 </InputGroup>
               </FormControl>
               <FormControl>
@@ -90,7 +116,7 @@ const MoonayProfileModal = ({
                   <InputLeftElement>
                     <FontAwesomeIcon icon={faEnvelope} />
                   </InputLeftElement>
-                  <Input as={Field} name="email" placeholder="Email" type="email" />
+                  <Input as={Field} isDisabled name="email" placeholder="Email" type="email" />
                 </InputGroup>
               </FormControl>
               <FormControl>

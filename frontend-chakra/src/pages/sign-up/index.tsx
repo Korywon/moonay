@@ -16,6 +16,7 @@ import {
 import {
   faDoorOpen,
   faEnvelope,
+  faUser,
   faUserPlus
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -33,22 +34,27 @@ import React from 'react'
 interface SignUpValues {
   email: string
   password: string
+  username: string
 }
 
 const SignUpPage = (): JSX.Element => {
-  const initialValues: SignUpValues = { email: '', password: '' }
+  const initialValues: SignUpValues = { email: '', password: '', username: '' }
   const router = useRouter()
   const supabase = useSupabaseClient()
   const signInFormSubmit = async (
     values: SignUpValues,
     _helpers: FormikHelpers<SignUpValues>
   ): Promise<void> => {
-    const { error } = await supabase.auth.signUp({
+    const { data: { session }, error } = await supabase.auth.signUp({
       email: values.email,
       password: values.password
     })
 
     if (error == null) {
+      await supabase.from('profiles').insert([{
+        id: session?.user?.id,
+        username: values.username
+      }])
       toast({
         title: 'Welcome 🖖',
         description: 'Bringing you to the dashboard.',
@@ -86,7 +92,26 @@ const SignUpPage = (): JSX.Element => {
                   <InputLeftElement>
                     <FontAwesomeIcon icon={faEnvelope} />
                   </InputLeftElement>
-                  <Input as={Field} name="email" placeholder="Email" type="email" />
+                  <Input
+                    as={Field}
+                    isRequired
+                    name="email"
+                    placeholder="Email"
+                    type="email"
+                  />
+                </InputGroup>
+              </FormControl>
+              <FormControl>
+                <InputGroup>
+                  <InputLeftElement>
+                    <FontAwesomeIcon icon={faUser} />
+                  </InputLeftElement>
+                  <Input
+                    as={Field}
+                    isRequired
+                    name="username"
+                    placeholder="Username"
+                  />
                 </InputGroup>
               </FormControl>
               <MoonayPasswordField name="password" placeholder="Password" />
