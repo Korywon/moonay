@@ -16,7 +16,7 @@ const MoonaySignOutButton = ({
   const signOut = (): void => {
     supabase.auth.signOut().then(async () => {
       toast({
-        title: 'Goodbye',
+        title: 'Goodbye 👋',
         description: 'See you later, space cowboy.',
         status: 'success',
         isClosable: true
@@ -25,7 +25,7 @@ const MoonaySignOutButton = ({
     }).catch((error) => {
       console.error(error.name, error.message)
       toast({
-        title: 'Uh oh',
+        title: 'Uh oh 😭',
         description: 'Unable to sign out of your account',
         status: 'error',
         isClosable: true

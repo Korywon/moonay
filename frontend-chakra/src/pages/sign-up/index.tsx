@@ -50,7 +50,7 @@ const SignUpPage = (): JSX.Element => {
 
     if (error == null) {
       toast({
-        title: 'Welcome',
+        title: 'Welcome 🖖',
         description: 'Bringing you to the dashboard.',
         status: 'success',
         isClosable: true
@@ -59,7 +59,7 @@ const SignUpPage = (): JSX.Element => {
     } else {
       console.error(error.name, error.message)
       toast({
-        title: 'Oh no',
+        title: 'Oh no 😭',
         description: 'Unable to create a new account.',
         status: 'error',
         isClosable: true

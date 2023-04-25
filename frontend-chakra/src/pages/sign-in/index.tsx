@@ -69,7 +69,7 @@ const SignInPage = ({ data }: SignInPageProps): JSX.Element => {
 
     if (error == null) {
       toast({
-        title: 'Welcome back',
+        title: 'Welcome back 🖖',
         description: 'Bringing you to the dashboard.',
         status: 'success',
         isClosable: true
@@ -78,7 +78,7 @@ const SignInPage = ({ data }: SignInPageProps): JSX.Element => {
     } else {
       console.error(error.name, error.message)
       toast({
-        title: 'Oh no',
+        title: 'Oh no 😭',
         description: 'Unable to sign in with these credentials.',
         status: 'error',
         isClosable: true

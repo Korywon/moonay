@@ -17,36 +17,55 @@ import {
 import { faEnvelope, faFloppyDisk, faIdBadge, faUser, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Field, Form, Formik } from 'formik'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import MoonayPasswordField from './moonay-password-field'
-
-interface MoonayProfileModalProps {
-  isOpen: boolean
-  onClose: () => void
-}
+import { type GetServerSideProps } from 'next'
+import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
+import { useSupabaseClient } from '@supabase/auth-helpers-react'
 
 interface MoonayProfileFormValues {
+  id?: string
   email?: string
   username?: string
   password?: string
   confirm?: string
 }
 
+interface MoonayProfileModalProps {
+  formValues?: MoonayProfileFormValues
+  isOpen: boolean
+  onClose: () => void
+}
+
 const MoonayProfileModal = ({
+  formValues = {},
   isOpen,
   onClose
 }: MoonayProfileModalProps): JSX.Element => {
-  const initialValues: MoonayProfileFormValues = {}
+  const [initialValues, setInitialValues] =
+    useState<MoonayProfileFormValues>(formValues)
+  const supabase = useSupabaseClient()
   const toast = useToast()
   const onSubmitProfileForm = (values: MoonayProfileFormValues): void => {
-    console.log(values)
     toast({
+      title: 'Profile changes saved ✏️',
       description: 'Changes made to your profile were saved.',
       status: 'success',
-      isClosable: true,
-      title: 'Profile changes saved'
+      isClosable: true
+    })
+    toast({
+      title: 'Implement this 🛠️',
+      status: 'warning'
     })
   }
+
+  useEffect(() => {
+    async function getUser (): Promise<void> {
+      const { data: { user } } = await supabase.auth.getUser()
+      setInitialValues({ email: user?.email, id: user?.id })
+    }
+    getUser().then(() => { ; }).catch(() => { ; })
+  }, [supabase.auth])
 
   return (
     <Modal isCentered isOpen={isOpen} onClose={onClose}>

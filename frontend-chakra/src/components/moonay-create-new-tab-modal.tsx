@@ -36,12 +36,15 @@ const MoonayCreateNewTabModal = ({
   const toast = useToast()
 
   const onSubmitNewTabForm = (values: MoonayCreateNewTabFormValues): void => {
-    console.log('hello')
     toast({
-      title: 'New tab created',
+      title: 'New tab created 🙌',
       description: `${values?.name as string} tab was created.`,
       status: 'success',
       isClosable: true
+    })
+    toast({
+      title: 'Implement this 🛠️',
+      status: 'warning'
     })
   }
 
@@ -60,7 +63,12 @@ const MoonayCreateNewTabModal = ({
                   <InputLeftElement>
                     <FontAwesomeIcon icon={faIdCardClip} />
                   </InputLeftElement>
-                  <Input as={Field} name="name" placeholder="Tab name" />
+                  <Input
+                    as={Field}
+                    isRequired
+                    name="name"
+                    placeholder="Tab name"
+                  />
                 </InputGroup>
               </FormControl>
             </ModalBody>
