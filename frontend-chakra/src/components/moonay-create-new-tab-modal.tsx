@@ -16,6 +16,7 @@ import {
 } from '@chakra-ui/react'
 import { faIdCardClip, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useSupabaseClient } from '@supabase/auth-helpers-react'
 import { Field, Form, Formik } from 'formik'
 import React from 'react'
 
@@ -33,19 +34,46 @@ const MoonayCreateNewTabModal = ({
   onClose
 }: MoonayCreateNewTabModalProps): JSX.Element => {
   const initialValues: MoonayCreateNewTabFormValues = {}
+  const supabase = useSupabaseClient()
   const toast = useToast()
 
-  const onSubmitNewTabForm = (values: MoonayCreateNewTabFormValues): void => {
-    toast({
-      title: 'New tab created 🙌',
-      description: `${values?.name as string} tab was created.`,
-      status: 'success',
-      isClosable: true
-    })
-    toast({
-      title: 'Implement this 🛠️',
-      status: 'warning'
-    })
+  const onSubmitNewTabForm = async (
+    values: MoonayCreateNewTabFormValues
+  ): Promise<void> => {
+    const { data: { user }, error: userError } = await supabase.auth.getUser()
+
+    if (userError != null) {
+      console.error(userError.name, userError.message)
+      toast({
+        title: 'Oh no 😭',
+        description: 'Unable to get user data.',
+        status: 'success',
+        isClosable: true
+      })
+      return
+    }
+
+    const { error: insertError } = await supabase.from('tabs').insert([{
+      owner_id: user?.id,
+      name: values.name
+    }])
+
+    if (insertError != null) {
+      console.error(insertError.code, insertError.message, insertError.details)
+      toast({
+        title: 'Oh no 😭',
+        description: 'Unable to create new tab.',
+        status: 'success',
+        isClosable: true
+      })
+    } else {
+      toast({
+        title: 'New tab created 🙌',
+        description: `${values?.name as string} tab was created.`,
+        status: 'success',
+        isClosable: true
+      })
+    }
   }
 
   return (
