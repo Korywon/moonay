@@ -49,9 +49,12 @@ const MoonayProfileModal = ({
   ): Promise<void> => {
     const { data: { user } } = await supabase.auth.getUser()
     const { error: userError } = await supabase.auth.updateUser({
-      email: values.email ?? undefined,
+      // email: values?.email ?? undefined,
       password: values.password === values.confirm ? values.password : undefined
     })
+
+    console.log(userError)
+
     const { error: profileError } =
       await supabase.from('profiles').update({
         username: values?.username
@@ -116,7 +119,13 @@ const MoonayProfileModal = ({
                   <InputLeftElement>
                     <FontAwesomeIcon icon={faEnvelope} />
                   </InputLeftElement>
-                  <Input as={Field} isDisabled name="email" placeholder="Email" type="email" />
+                  <Input
+                    as={Field}
+                    isDisabled
+                    name="email"
+                    placeholder="Email"
+                    type="email"
+                  />
                 </InputGroup>
               </FormControl>
               <FormControl>
