@@ -3,6 +3,7 @@ import MoonayCreateNewTabModal from '@/components/moonay-create-new-tab-modal'
 import MoonayProfileModal from '@/components/moonay-profile-modal'
 import MoonaySignOutButton from '@/components/moonay-sign-out-button'
 import MoonayTabCard from '@/components/moonay-tab-card'
+import { type MoonayTab } from '@/types'
 import {
   Button,
   Grid,
@@ -11,20 +12,26 @@ import {
 } from '@chakra-ui/react'
 import { faPlus, faUser } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {
-  createServerSupabaseClient,
-  type Session
-} from '@supabase/auth-helpers-nextjs'
+import { createServerSupabaseClient, type Session, type SupabaseClient } from '@supabase/auth-helpers-nextjs'
 import { type GetServerSideProps } from 'next'
 import React from 'react'
 
 interface DashboardPageProps {
   session?: Session
+  tabs?: MoonayTab[]
 }
 
-export const getServerSideProps: GetServerSideProps = async (
-  context
-) => {
+// TODO: Remove `any` type
+const getUserTabs = async (
+  supabase: SupabaseClient,
+  userId: string
+): Promise<any> => {
+  const { data } =
+    await supabase.from('tabs').select('*').eq('owner_id', userId)
+  return data
+}
+
+export const getServerSideProps: GetServerSideProps = async (context) => {
   const supabase = createServerSupabaseClient(context)
   const {
     data: { session }
@@ -39,18 +46,39 @@ export const getServerSideProps: GetServerSideProps = async (
     }
   }
 
+  const tabs = await getUserTabs(supabase, session.user.id)
+
   return {
-    props: { session }
+    props: {
+      session,
+      tabs
+    }
   }
 }
 
-const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
+const Dashboard = ({ session, tabs }: DashboardPageProps): JSX.Element => {
   const { isOpen, onClose, onOpen } = useDisclosure()
   const {
     isOpen: profileModalIsOpen,
     onClose: profileModalOnClose,
     onOpen: profileModalOnOpen
   } = useDisclosure()
+
+  const TabCards = (): JSX.Element | null => {
+    if (tabs == null || tabs?.length < 1) return null
+
+    const cards = tabs?.map((tab) => (
+      <GridItem key={`tab-${tab.id}-${tab.name}`}>
+        <MoonayTabCard
+          balance={420.69}
+          date={tab.createdAt}
+          name={tab.name}
+        />
+      </GridItem>
+    ))
+
+    return <Grid gap={4} templateColumns="repeat(2, 1fr)">{cards}</Grid>
+  }
 
   return (
     <MoonayContainer>
@@ -61,17 +89,7 @@ const Dashboard = ({ session }: DashboardPageProps): JSX.Element => {
           <FontAwesomeIcon icon={faPlus} />&nbsp;Create new tab
         </Button>
       </div>
-      <Grid gap={4} templateColumns="repeat(2, 1fr)">
-        <GridItem>
-          <MoonayTabCard balance={420.69} date="2069-04-20" name={'funny league fund'} />
-        </GridItem>
-        <GridItem>
-          <MoonayTabCard balance={320.22} date="2069-04-20" name={'dead goblin stuff'}/>
-        </GridItem>
-        <GridItem>
-          <MoonayTabCard balance={514.23} date="2142-01-01" name={'chipmunk fund'} />
-        </GridItem>
-      </Grid>
+      <TabCards />
       <div className="grid grid-cols-2 gap-4">
         <MoonaySignOutButton />
         <Button onClick={profileModalOnOpen}>
