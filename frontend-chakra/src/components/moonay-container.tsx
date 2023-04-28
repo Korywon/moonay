@@ -3,7 +3,7 @@ import MoonayLogo, { DEFAULT_MOONAY_LOGO_HREF } from './moonay-logo'
 
 interface MoonayContainerProps {
   children: ReactNode
-  logoHref: string
+  logoHref?: string
 }
 
 const MoonayContainer = ({
