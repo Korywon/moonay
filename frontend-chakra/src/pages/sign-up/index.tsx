@@ -75,7 +75,7 @@ const SignUpPage = (): JSX.Element => {
   const toast = useToast()
 
   return (
-    <MoonayContainer>
+    <MoonayContainer logoHref="/">
       <Formik
         initialValues={initialValues}
         onSubmit={signInFormSubmit}

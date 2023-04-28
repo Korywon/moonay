@@ -26,7 +26,7 @@ export const getServerSideProps: GetServerSideProps<HomePageProps> = async (
 
 export default function HomePage ({ session }: HomePageProps): JSX.Element {
   return (
-    <MoonayContainer>
+    <MoonayContainer logoHref="/">
       <Heading size="md">
         Keep track of your <span>money</span> with a cute cow tool.
       </Heading>
