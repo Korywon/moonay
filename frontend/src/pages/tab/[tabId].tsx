@@ -36,8 +36,11 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     await supabase.from('tabs').select('*').eq('id', tabId).single()
   const { data: balance } =
     await supabase.rpc('tab_balance', { tab_id_input: tab?.id })
-  const { data: tabChanges } =
-    await supabase.from('tab_changes').select('amount, created_at, name, profiles(username)').eq('tab_id', tabId)
+  const { data: tabChanges } = await supabase
+    .from('tab_changes')
+    .select('amount, created_at, name, profiles(username)')
+    .eq('tab_id', tabId)
+    .order('created_at', { ascending: false })
 
   return {
     props: {
