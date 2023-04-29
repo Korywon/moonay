@@ -60,10 +60,20 @@ const MoonayNewChangeModal = ({
       name: values.name
     }])
 
-    if (error != null) {
-      toast
+    if (error == null) {
+      toast({
+        title: 'New change created 🙌',
+        description: `${values.name} was created.`,
+        status: 'success',
+        isClosable: true
+      })
     } else {
-
+      toast({
+        title: 'Oh no 😭',
+        description: 'Unable to create change.',
+        status: 'success',
+        isClosable: true
+      })
     }
   }
 

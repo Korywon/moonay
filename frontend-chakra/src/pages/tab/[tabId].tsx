@@ -1,7 +1,21 @@
 import MoonayContainer from '@/components/moonay-container'
 import MoonayNewChangeModal from '@/components/moonay-new-change-modal'
 import { type MoonayTab, type MoonayTabChange } from '@/types'
-import { Button, Heading, Stack, Stat, StatHelpText, StatLabel, StatNumber, Table, TableContainer, Tbody, Td, Th, Thead, Tr, useDisclosure } from '@chakra-ui/react'
+import {
+  Button,
+  Heading,
+  Stat,
+  StatHelpText,
+  StatLabel,
+  StatNumber,
+  Table,
+  TableContainer,
+  Tbody,
+  Td,
+  Th,
+  Tr,
+  useDisclosure
+} from '@chakra-ui/react'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
