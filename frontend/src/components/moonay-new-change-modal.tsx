@@ -47,6 +47,7 @@ const MoonayNewChangeModal = ({
 }: MoonayNewChangeModalProps): JSX.Element => {
   const initialValues: MoonayNewChangeModalFormValues = { amount: 0, name: '' }
   const [isPositive, setIsPositive] = useState<boolean>(true)
+  const [amountColor, setAmountColor] = useState<string>('')
   const supabase = useSupabaseClient()
   const router = useRouter()
   const toast = useToast()
@@ -92,6 +93,17 @@ const MoonayNewChangeModal = ({
     return null
   }
 
+  const ChangeAmountColor = (): null => {
+    const { values, setFieldValue } = useFormikContext()
+    useEffect(() => {
+      const formValues = values as MoonayNewChangeModalFormValues
+      if (formValues.amount > 0) setAmountColor('green')
+      else if (formValues.amount < 0) setAmountColor('red')
+      else setAmountColor('')
+    }, [setFieldValue, values])
+    return null
+  }
+
   return (
     <Modal isCentered isOpen={isOpen} onClose={onClose}>
       <Formik
@@ -100,6 +112,7 @@ const MoonayNewChangeModal = ({
       >
         <Form>
           <ChangeAmountSign />
+          <ChangeAmountColor />
           <ModalOverlay />
           <ModalContent>
             <ModalHeader>New change</ModalHeader>
@@ -126,6 +139,7 @@ const MoonayNewChangeModal = ({
                   </InputLeftElement>
                   <Input
                     as={Field}
+                    color={amountColor}
                     isRequired
                     name="amount"
                     placeholder="Amount"
