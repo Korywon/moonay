@@ -67,7 +67,7 @@ const TabIdPage = ({
   )
 
   return (
-    <MoonayContainer>
+    <MoonayContainer signedIn>
       <MoonayNewChangeModal isOpen={isOpen} onClose={onClose} tabId={tab?.id} />
       <Heading size="md">{tab?.name}</Heading>
       <Stat className="flex-none">

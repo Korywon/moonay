@@ -1,7 +1,5 @@
 import MoonayContainer from '@/components/moonay-container'
 import MoonayCreateNewTabModal from '@/components/moonay-create-new-tab-modal'
-import MoonayProfileModal from '@/components/moonay-profile-modal'
-import MoonaySignOutButton from '@/components/moonay-sign-out-button'
 import MoonayTabCard from '@/components/moonay-tab-card'
 import { type MoonayTab } from '@/types'
 import {
@@ -10,9 +8,11 @@ import {
   GridItem,
   useDisclosure
 } from '@chakra-ui/react'
-import { faPlus, faUser } from '@fortawesome/free-solid-svg-icons'
+import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { createServerSupabaseClient, type Session, type SupabaseClient } from '@supabase/auth-helpers-nextjs'
+import {
+  createServerSupabaseClient, type Session, type SupabaseClient
+} from '@supabase/auth-helpers-nextjs'
 import { type GetServerSideProps } from 'next'
 import React from 'react'
 
@@ -69,11 +69,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
 const Dashboard = ({ session, tabs }: DashboardPageProps): JSX.Element => {
   const { isOpen, onClose, onOpen } = useDisclosure()
-  const {
-    isOpen: profileModalIsOpen,
-    onClose: profileModalOnClose,
-    onOpen: profileModalOnOpen
-  } = useDisclosure()
 
   const TabCards = (): JSX.Element | null => {
     if (tabs == null || tabs?.length < 1) return null
@@ -93,21 +88,14 @@ const Dashboard = ({ session, tabs }: DashboardPageProps): JSX.Element => {
   }
 
   return (
-    <MoonayContainer>
+    <MoonayContainer signedIn={session != null}>
       <MoonayCreateNewTabModal isOpen={isOpen} onClose={onClose} />
-      <MoonayProfileModal isOpen={profileModalIsOpen} onClose={profileModalOnClose} />
       <div className="grid">
         <Button onClick={onOpen}>
           <FontAwesomeIcon icon={faPlus} />&nbsp;Create new tab
         </Button>
       </div>
       <TabCards />
-      <div className="grid grid-cols-2 gap-4">
-        <MoonaySignOutButton />
-        <Button onClick={profileModalOnOpen}>
-          <FontAwesomeIcon icon={faUser} />&nbsp;Profile
-        </Button>
-      </div>
     </MoonayContainer>
   )
 }
