@@ -73,7 +73,7 @@ const TabIdPage = ({
       <Stat className="flex-none">
         <StatLabel>Balance</StatLabel>
         <StatNumber color={balance < 0 ? 'red' : 'green'}>
-          ${balance.toFixed(2)}</StatNumber>
+          {balance <= 0 && '-'}${Math.abs(balance).toFixed(2)}</StatNumber>
         <StatHelpText></StatHelpText>
       </Stat>
       <Button onClick={onOpen}>
