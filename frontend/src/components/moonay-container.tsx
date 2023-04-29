@@ -13,7 +13,7 @@ const MoonayContainer = ({
   signedIn = false
 }: MoonayContainerProps): JSX.Element => {
   return (
-    <div className="flex h-screen">
+    <div className="flex h-screen m-16">
       <div className="m-auto flex flex-col gap-4">
         <MoonayLogo href={logoHref} signedIn={signedIn} />
         { children }
