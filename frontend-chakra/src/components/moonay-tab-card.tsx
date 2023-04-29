@@ -9,18 +9,25 @@ import {
   StatHelpText,
   StatNumber
 } from '@chakra-ui/react'
+import Link from 'next/link'
 import React from 'react'
 
 interface MoonayTabCardProps {
   balance: number
   date: string
+  href: string
   name: string
 }
 
-const MoonayTabCard = ({ balance, date, name }: MoonayTabCardProps): JSX.Element => {
+const MoonayTabCard = ({
+  balance,
+  date,
+  href,
+  name
+}: MoonayTabCardProps): JSX.Element => {
   return (
     <LinkBox as={Card}>
-      <LinkOverlay href="#">
+      <LinkOverlay as={Link} href={href}>
         <CardHeader>
           <Heading size="md">{name}</Heading>
         </CardHeader>
