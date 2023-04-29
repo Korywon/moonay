@@ -46,7 +46,18 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     }
   }
 
-  const tabs = await getUserTabs(supabase, session.user.id)
+  let tabs = await getUserTabs(supabase, session.user.id)
+
+  tabs = await Promise.all(
+    tabs.map(async (tab: MoonayTab): Promise<MoonayTab> => {
+      const { data: balance } =
+        await supabase.rpc('tab_balance', { tab_id_input: tab.id })
+      return {
+        ...tab,
+        balance
+      }
+    })
+  )
 
   return {
     props: {
@@ -70,7 +81,7 @@ const Dashboard = ({ session, tabs }: DashboardPageProps): JSX.Element => {
     const cards = tabs?.map((tab) => (
       <GridItem key={`tab-${tab.id}-${tab.name}`}>
         <MoonayTabCard
-          balance={0}
+          balance={tab.balance}
           date={tab.created_at}
           href={`/tab/${tab.id}`}
           name={tab.name}

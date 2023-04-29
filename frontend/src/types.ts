@@ -4,6 +4,7 @@ export interface MoonayProfile {
 }
 
 export interface MoonayTab {
+  balance: number
   created_at: string
   id: string
   name: string
