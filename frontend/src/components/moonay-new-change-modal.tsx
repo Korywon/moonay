@@ -26,6 +26,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useSupabaseClient } from '@supabase/auth-helpers-react'
 import { Field, Form, Formik, useFormikContext } from 'formik'
+import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 
 interface MoonayNewChangeModalProps {
@@ -47,6 +48,7 @@ const MoonayNewChangeModal = ({
   const initialValues: MoonayNewChangeModalFormValues = { amount: 0, name: '' }
   const [isPositive, setIsPositive] = useState<boolean>(true)
   const supabase = useSupabaseClient()
+  const router = useRouter()
   const toast = useToast()
 
   const onSubmitNewChangeForm = async (
@@ -67,6 +69,8 @@ const MoonayNewChangeModal = ({
         status: 'success',
         isClosable: true
       })
+      onClose()
+      await router.replace(router.asPath)
     } else {
       toast({
         title: 'Oh no 😭',
@@ -125,6 +129,7 @@ const MoonayNewChangeModal = ({
                     isRequired
                     name="amount"
                     placeholder="Amount"
+                    step="0.01"
                     type="number"
                   />
                   <InputRightElement>
