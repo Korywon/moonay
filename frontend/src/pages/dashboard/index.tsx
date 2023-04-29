@@ -71,7 +71,7 @@ const Dashboard = ({ session, tabs }: DashboardPageProps): JSX.Element => {
       <GridItem key={`tab-${tab.id}-${tab.name}`}>
         <MoonayTabCard
           balance={0}
-          date={tab.createdAt}
+          date={tab.created_at}
           href={`/tab/${tab.id}`}
           name={tab.name}
         />
