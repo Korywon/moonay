@@ -1,8 +1,9 @@
-import { Button, Heading, useColorMode } from '@chakra-ui/react'
+import { Button, ButtonGroup, Heading, useColorMode } from '@chakra-ui/react'
 import { faCow, faMoon, faSun } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import Link from 'next/link'
 import React from 'react'
+import MoonaySignOutButton from './moonay-sign-out-button'
 
 interface MoonayLogoProps {
   href?: string
@@ -19,11 +20,12 @@ const MoonayLogo = ({
       <Heading as={Link} className="flex-1 text-green-300" href={href}>
         <FontAwesomeIcon icon={faCow} />&nbsp;Moonay
       </Heading>
-      <Button className="flex-none ml-32" onClick={toggleColorMode}>
-        <FontAwesomeIcon
-          icon={colorMode === 'light' ? faMoon : faSun}
-        />
-      </Button>
+      <ButtonGroup>
+        <Button onClick={toggleColorMode}>
+          <FontAwesomeIcon icon={colorMode === 'light' ? faMoon : faSun} />
+        </Button>
+        <MoonaySignOutButton minify />
+      </ButtonGroup>
     </div>
   )
 }

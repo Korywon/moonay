@@ -1,15 +1,17 @@
-import { Button, useToast } from '@chakra-ui/react'
+import { Button, type ButtonProps, useToast } from '@chakra-ui/react'
 import { faDoorOpen } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useSupabaseClient } from '@supabase/auth-helpers-react'
 import router from 'next/router'
 import React from 'react'
 
-export interface MoonaySignOutButtonProps {
+export interface MoonaySignOutButtonProps extends ButtonProps {
+  minify?: boolean
   redirect?: string
 }
 
 const MoonaySignOutButton = ({
+  minify = false,
   redirect = '/sign-in'
 }: MoonaySignOutButtonProps): JSX.Element => {
   const supabase = useSupabaseClient()
@@ -36,7 +38,7 @@ const MoonaySignOutButton = ({
 
   return (
     <Button colorScheme="red" onClick={signOut}>
-      <FontAwesomeIcon icon={faDoorOpen} />&nbsp;Sign out
+      <FontAwesomeIcon icon={faDoorOpen} />&nbsp;{minify ? '' : 'Sign out'}
     </Button>
   )
 }
