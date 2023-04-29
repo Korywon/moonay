@@ -2,7 +2,7 @@
 name: 🧪 Test
 on: [push]
 jobs:
-  test:
+  Frontend:
     defaults:
       run:
         working-directory: './frontend'
