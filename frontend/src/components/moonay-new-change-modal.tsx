@@ -64,8 +64,8 @@ const MoonayNewChangeModal = ({
 
     if (error == null) {
       toast({
-        title: 'New change created 🙌',
-        description: `${values.name} was created.`,
+        title: 'New change added 🙌',
+        description: `${values.name} was added to your tab.`,
         status: 'success',
         isClosable: true
       })
@@ -74,7 +74,7 @@ const MoonayNewChangeModal = ({
     } else {
       toast({
         title: 'Oh no 😭',
-        description: 'Unable to create change.',
+        description: 'Unable to add change.',
         status: 'success',
         isClosable: true
       })
