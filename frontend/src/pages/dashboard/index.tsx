@@ -22,13 +22,16 @@ interface DashboardPageProps {
 }
 
 // TODO: Remove `any` type
-const getUserTabs = async (
+const getOwnerTabs = async (
   supabase: SupabaseClient,
   userId: string
-): Promise<any> => {
-  const { data } =
-    await supabase.from('tabs').select('*').eq('owner_id', userId)
-  return data
+): Promise<MoonayTab[]> => {
+  const { data, error } = await supabase
+    .from('tabs')
+    .select('*, tab_users!inner(user_id)')
+    .eq('tab_users.user_id', userId)
+  console.error(error)
+  return data as MoonayTab[]
 }
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -46,10 +49,10 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     }
   }
 
-  let tabs = await getUserTabs(supabase, session.user.id)
+  let tabs = await getOwnerTabs(supabase, session.user.id)
 
   tabs = await Promise.all(
-    tabs.map(async (tab: MoonayTab): Promise<MoonayTab> => {
+    tabs?.map(async (tab: MoonayTab): Promise<MoonayTab> => {
       const { data: balance } =
         await supabase.rpc('tab_balance', { tab_id_input: tab.id })
       return {

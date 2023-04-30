@@ -1,3 +1,4 @@
+import { type MoonayTab } from '@/types'
 import {
   Button,
   FormControl,
@@ -53,13 +54,32 @@ const MoonayCreateNewTabModal = ({
       return
     }
 
-    const { error: insertError } = await supabase.from('tabs').insert([{
-      owner_id: user?.id,
+    const { data, error: insertError } = await supabase.from('tabs').insert({
       name: values.name
-    }])
+    }).select()
+
+    const newTab = (data?.[0] as unknown) as MoonayTab
+
+    const { error: insertTabUserError } = await supabase
+      .from('tab_users').insert({
+        user_id: user?.id,
+        tab_id: newTab.id
+      })
 
     if (insertError != null) {
       console.error(insertError.code, insertError.message, insertError.details)
+      toast({
+        title: 'Oh no 😭',
+        description: 'Unable to create new tab.',
+        status: 'success',
+        isClosable: true
+      })
+    } else if (insertTabUserError != null) {
+      console.error(
+        insertTabUserError.code,
+        insertTabUserError.message,
+        insertTabUserError.details
+      )
       toast({
         title: 'Oh no 😭',
         description: 'Unable to create new tab.',
