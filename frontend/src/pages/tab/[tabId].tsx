@@ -1,6 +1,6 @@
 import MoonayContainer from '@/components/moonay-container'
 import MoonayNewChangeModal from '@/components/moonay-new-change-modal'
-import { type MoonayTab, type MoonayTabChange } from '@/types'
+import { MoonayTabUser, type MoonayTab, type MoonayTabChange, MoonayProfile } from '@/types'
 import {
   Button,
   ButtonGroup,
@@ -32,6 +32,7 @@ interface TabIdPageProps {
   balance: number
   tab: MoonayTab
   tabChanges: MoonayTabChange[]
+  tabUsers: MoonayTabUser[]
 }
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -64,18 +65,23 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     .select('id, amount, created_at, name, profiles(username)')
     .eq('tab_id', tabId)
     .order('created_at', { ascending: false })
+  const { data: tabUsers } = await supabase
+    .from('tab_users')
+    .select('id, tab_id, user_id, profiles(id, username)')
+    .or(`user_id.eq.${user?.id as string}, tab_id.eq.${tabId as string}`)
 
   return {
     props: {
       balance,
       tab,
-      tabChanges
+      tabChanges,
+      tabUsers
     }
   }
 }
 
 const TabIdPage = ({
-  balance, tab, tabChanges
+  balance, tab, tabChanges, tabUsers
 }: TabIdPageProps): JSX.Element | null => {
   const { isOpen, onOpen, onClose } = useDisclosure()
   const changeRows = tabChanges?.map((change: MoonayTabChange) =>
@@ -129,6 +135,11 @@ const TabIdPage = ({
             </TableContainer>
           </TabPanel>
           <TabPanel>
+            {
+              tabUsers.map((tabUser: MoonayTabUser) => (
+                <p key={tabUser.id}>{tabUser.profiles?.username}</p>
+              ))
+            }
           </TabPanel>
           <TabPanel>
           </TabPanel>

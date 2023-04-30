@@ -19,3 +19,10 @@ export interface MoonayTabChange {
   tab_id: string
   profiles?: MoonayProfile
 }
+
+export interface MoonayTabUser {
+  id: string
+  tab_id: string
+  user_id: string
+  profiles?: MoonayProfile
+}
