@@ -53,8 +53,6 @@ const MoonayProfileModal = ({
       password: values.password === values.confirm ? values.password : undefined
     })
 
-    console.log(userError)
-
     const { error: profileError } =
       await supabase.from('profiles').update({
         username: values?.username
