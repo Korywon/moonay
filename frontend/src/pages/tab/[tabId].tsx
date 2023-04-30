@@ -28,10 +28,27 @@ interface TabIdPageProps {
   tabChanges: MoonayTabChange[]
 }
 
-// TODO: Kick out unauthenticated users
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const tabId = context?.params?.tabId
   const supabase = createServerSupabaseClient(context)
+
+  const { data: { user } } = await supabase.auth.getUser()
+  const { data: tabUser } = await supabase
+    .from('tab_users')
+    .select('*')
+    .eq('user_id', user?.id as string)
+    .eq('tab_id', tabId as string)
+    .single()
+
+  if (tabUser == null || tabUser.length < 1) {
+    return {
+      redirect: {
+        destination: '/404',
+        permanent: false
+      }
+    }
+  }
+
   const { data: tab } =
     await supabase.from('tabs').select('*').eq('id', tabId).single()
   const { data: balance } =
