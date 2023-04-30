@@ -3,13 +3,19 @@ import MoonayNewChangeModal from '@/components/moonay-new-change-modal'
 import { type MoonayTab, type MoonayTabChange } from '@/types'
 import {
   Button,
+  ButtonGroup,
   Heading,
   Stat,
   StatHelpText,
   StatLabel,
   StatNumber,
+  Tab,
+  TabList,
+  TabPanel,
+  TabPanels,
   Table,
   TableContainer,
+  Tabs,
   Tbody,
   Td,
   Th,
@@ -85,30 +91,49 @@ const TabIdPage = ({
 
   return (
     <MoonayContainer signedIn>
-      <MoonayNewChangeModal isOpen={isOpen} onClose={onClose} tabId={tab?.id} />
       <Heading size="md">{tab?.name}</Heading>
-      <Stat className="flex-none">
-        <StatLabel>Balance</StatLabel>
-        <StatNumber color={balance < 0 ? 'red' : 'green'}>
-          {balance <= 0 && '-'}${Math.abs(balance).toFixed(2)}</StatNumber>
-        <StatHelpText></StatHelpText>
-      </Stat>
-      <Button onClick={onOpen}>
-        <FontAwesomeIcon icon={faPlus} />&nbsp;Add new change
-      </Button>
-      <TableContainer>
-        <Table variant="striped">
-          <Tbody>
-            <Tr>
-              <Th>Name</Th>
-              <Th>Amount</Th>
-              <Th>Username</Th>
-              <Th>Created at</Th>
-            </Tr>
-            {changeRows}
-          </Tbody>
-        </Table>
-      </TableContainer>
+      <Tabs colorScheme="green">
+        <TabList>
+          <Tab>Changes</Tab>
+          <Tab>Users</Tab>
+          <Tab>Settings</Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel className="flex flex-col">
+            <MoonayNewChangeModal
+              isOpen={isOpen}
+              onClose={onClose}
+              tabId={tab?.id}
+            />
+            <Stat className="flex-none">
+              <StatLabel>Balance</StatLabel>
+              <StatNumber color={balance < 0 ? 'red' : 'green'}>
+                {balance <= 0 && '-'}${Math.abs(balance).toFixed(2)}</StatNumber>
+              <StatHelpText></StatHelpText>
+            </Stat>
+            <Button onClick={onOpen}>
+              <FontAwesomeIcon icon={faPlus} />&nbsp;Add
+            </Button>
+            <TableContainer>
+              <Table variant="striped">
+                <Tbody>
+                  <Tr>
+                    <Th>Name</Th>
+                    <Th>Amount</Th>
+                    <Th>Username</Th>
+                    <Th>Created at</Th>
+                  </Tr>
+                  {changeRows}
+                </Tbody>
+              </Table>
+            </TableContainer>
+          </TabPanel>
+          <TabPanel>
+          </TabPanel>
+          <TabPanel>
+          </TabPanel>
+        </TabPanels>
+      </Tabs>
     </MoonayContainer>
   )
 }
