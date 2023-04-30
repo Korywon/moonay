@@ -1,9 +1,12 @@
 import MoonayContainer from '@/components/moonay-container'
 import MoonayNewChangeModal from '@/components/moonay-new-change-modal'
-import { MoonayTabUser, type MoonayTab, type MoonayTabChange, MoonayProfile } from '@/types'
+import {
+  type MoonayTabUser,
+  type MoonayTab,
+  type MoonayTabChange
+} from '@/types'
 import {
   Button,
-  ButtonGroup,
   Heading,
   Stat,
   StatHelpText,
@@ -22,7 +25,14 @@ import {
   Tr,
   useDisclosure
 } from '@chakra-ui/react'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+import {
+  faCrown,
+  faGear,
+  faMoneyBill,
+  faPlus,
+  faUser,
+  faUsers
+} from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
 import { type GetServerSideProps } from 'next'
@@ -67,8 +77,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     .order('created_at', { ascending: false })
   const { data: tabUsers } = await supabase
     .from('tab_users')
-    .select('id, tab_id, user_id, profiles(id, username)')
-    .eq('user_id', user?.id as string)
+    .select('id, tab_id, user_id, user_type, profiles(id, username)')
     .eq('tab_id', tabId as string)
 
   return {
@@ -101,9 +110,15 @@ const TabIdPage = ({
       <Heading size="md">{tab?.name}</Heading>
       <Tabs colorScheme="green">
         <TabList>
-          <Tab>Changes</Tab>
-          <Tab>Users</Tab>
-          <Tab>Settings</Tab>
+          <Tab>
+            <FontAwesomeIcon icon={faMoneyBill} />&nbsp;Changes
+          </Tab>
+          <Tab>
+            <FontAwesomeIcon icon={faUsers} />&nbsp;Users
+          </Tab>
+          <Tab>
+            <FontAwesomeIcon icon={faGear} />&nbsp;Settings
+          </Tab>
         </TabList>
         <TabPanels>
           <TabPanel className="flex flex-col">
@@ -138,7 +153,11 @@ const TabIdPage = ({
           <TabPanel>
             {
               tabUsers.map((tabUser: MoonayTabUser) => (
-                <p key={tabUser.id}>{tabUser.profiles?.username}</p>
+                <p key={tabUser.id}>
+                  <FontAwesomeIcon icon={tabUser.user_type === 'owner' ? faCrown : faUser} />
+                  &nbsp;
+                  {tabUser.profiles?.username}
+                </p>
               ))
             }
           </TabPanel>

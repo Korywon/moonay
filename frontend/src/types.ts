@@ -24,5 +24,6 @@ export interface MoonayTabUser {
   id: string
   tab_id: string
   user_id: string
+  user_type: 'owner' | 'user'
   profiles?: MoonayProfile
 }
