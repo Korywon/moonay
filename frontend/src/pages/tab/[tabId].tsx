@@ -68,7 +68,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   const { data: tabUsers } = await supabase
     .from('tab_users')
     .select('id, tab_id, user_id, profiles(id, username)')
-    .or(`user_id.eq.${user?.id as string}, tab_id.eq.${tabId as string}`)
+    .eq('user_id', user?.id as string)
+    .eq('tab_id', tabId as string)
 
   return {
     props: {
