@@ -21,7 +21,6 @@ interface DashboardPageProps {
   tabs?: MoonayTab[]
 }
 
-// TODO: Remove `any` type
 const getOwnerTabs = async (
   supabase: SupabaseClient,
   userId: string

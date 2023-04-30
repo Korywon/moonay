@@ -25,7 +25,6 @@ const MoonayTabCard = ({
   href,
   name
 }: MoonayTabCardProps): JSX.Element => {
-  const negativeBalance = balance <= 0
   return (
     <LinkBox as={Card}>
       <LinkOverlay as={Link} href={href}>
@@ -34,8 +33,8 @@ const MoonayTabCard = ({
         </CardHeader>
         <CardBody>
           <Stat>
-            <StatNumber color={ negativeBalance ? 'red' : 'green'}>
-              {negativeBalance && '-'}${Math.abs(balance)}
+            <StatNumber color={ balance <= 0 ? 'red' : 'green'}>
+              {balance < 0 && '-'}${Math.abs(balance).toFixed(2)}
             </StatNumber>
             <StatHelpText>
               Created: {new Date(date).toLocaleDateString()}
