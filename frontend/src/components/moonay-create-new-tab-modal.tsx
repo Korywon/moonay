@@ -19,6 +19,7 @@ import { faIdCardClip, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useSupabaseClient } from '@supabase/auth-helpers-react'
 import { Field, Form, Formik } from 'formik'
+import { useRouter } from 'next/router'
 import React from 'react'
 
 interface MoonayCreateNewTabModalProps {
@@ -36,6 +37,7 @@ const MoonayCreateNewTabModal = ({
 }: MoonayCreateNewTabModalProps): JSX.Element => {
   const initialValues: MoonayCreateNewTabFormValues = {}
   const supabase = useSupabaseClient()
+  const router = useRouter()
   const toast = useToast()
 
   const onSubmitNewTabForm = async (
@@ -63,6 +65,7 @@ const MoonayCreateNewTabModal = ({
     const { error: insertTabUserError } = await supabase
       .from('tab_users').insert({
         user_id: user?.id,
+        user_type: 'owner',
         tab_id: newTab.id
       })
 
@@ -93,6 +96,7 @@ const MoonayCreateNewTabModal = ({
         status: 'success',
         isClosable: true
       })
+      await router.push(`/tab/${newTab.id}`)
     }
   }
 
