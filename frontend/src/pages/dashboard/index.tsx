@@ -25,11 +25,10 @@ const getOwnerTabs = async (
   supabase: SupabaseClient,
   userId: string
 ): Promise<MoonayTab[]> => {
-  const { data, error } = await supabase
+  const { data } = await supabase
     .from('tabs')
     .select('*, tab_users!inner(user_id)')
     .eq('tab_users.user_id', userId)
-  console.error(error)
   return data as MoonayTab[]
 }
 
