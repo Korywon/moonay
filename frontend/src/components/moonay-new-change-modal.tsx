@@ -87,8 +87,8 @@ const MoonayNewChangeModal = ({
     useEffect(() => {
       const formValues = values as MoonayNewChangeModalFormValues
       const absAmount = Math.abs(formValues.amount)
-      if (isPositive) setFieldValue('amount', absAmount)
-      else setFieldValue('amount', absAmount * -1)
+      if (isPositive) void setFieldValue('amount', absAmount)
+      else void setFieldValue('amount', absAmount * -1)
     }, [setFieldValue, values])
     return null
   }
