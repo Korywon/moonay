@@ -19,7 +19,7 @@ import {
   faUserPlus
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
+import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { useSupabaseClient } from '@supabase/auth-helpers-react'
 import {
   Field,
@@ -27,7 +27,7 @@ import {
   Formik,
   type FormikHelpers
 } from 'formik'
-import { type GetServerSideProps } from 'next'
+import { type GetServerSideProps, type GetServerSidePropsContext } from 'next'
 import Link from 'next/link'
 import router from 'next/router'
 import React from 'react'
@@ -37,9 +37,9 @@ interface SignInPageProps {
 }
 
 export const getServerSideProps: GetServerSideProps<SignInPageProps> = async (
-  context
+  context: GetServerSidePropsContext
 ) => {
-  const supabase = createServerSupabaseClient(context)
+  const supabase = createPagesServerClient(context)
   const { data: { session } } = await supabase.auth.getSession()
   if (session == null) return { props: { data: 'hello world' } }
   return {

@@ -34,7 +34,7 @@ import {
   faUsers
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
+import { createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { type GetServerSideProps } from 'next'
 import React from 'react'
 
@@ -47,7 +47,7 @@ interface TabIdPageProps {
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const tabId = context?.params?.tabId
-  const supabase = createServerSupabaseClient(context)
+  const supabase = createPagesServerClient(context)
 
   const { data: { user } } = await supabase.auth.getUser()
   const { data: tabUser } = await supabase

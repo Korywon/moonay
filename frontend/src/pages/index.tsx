@@ -3,7 +3,7 @@ import MoonaySignOutButton from '@/components/moonay-sign-out-button'
 import { Button, Heading } from '@chakra-ui/react'
 import { faArrowRight, faDoorOpen, faUserPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { type Session, createServerSupabaseClient } from '@supabase/auth-helpers-nextjs'
+import { type Session, createPagesServerClient } from '@supabase/auth-helpers-nextjs'
 import { type GetServerSideProps } from 'next'
 import Link from 'next/link'
 import React from 'react'
@@ -15,7 +15,7 @@ interface HomePageProps {
 export const getServerSideProps: GetServerSideProps<HomePageProps> = async (
   context
 ) => {
-  const supabase = createServerSupabaseClient(context)
+  const supabase = createPagesServerClient(context)
   const { data: { session } } = await supabase.auth.getSession()
   return {
     props: {

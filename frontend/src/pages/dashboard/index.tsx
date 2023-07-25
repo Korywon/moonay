@@ -11,7 +11,7 @@ import {
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  createServerSupabaseClient, type Session, type SupabaseClient
+  createPagesServerClient, type Session, type SupabaseClient
 } from '@supabase/auth-helpers-nextjs'
 import { type GetServerSideProps } from 'next'
 import React from 'react'
@@ -33,7 +33,7 @@ const getOwnerTabs = async (
 }
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
-  const supabase = createServerSupabaseClient(context)
+  const supabase = createPagesServerClient(context)
   const {
     data: { session }
   } = await supabase.auth.getSession()
